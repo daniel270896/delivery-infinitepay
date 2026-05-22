@@ -18,9 +18,7 @@ interface CartItem {
   addOns?: { id: number; name: string; price: number }[];
 }
 
-interface SelectedAddOns {
-  [key: number]: boolean;
-}
+type SelectedAddOns = Record<number, boolean>;
 
 export default function Catalog() {
   const [, navigate] = useLocation();
@@ -30,7 +28,7 @@ export default function Catalog() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
   const [selectedProduct, setSelectedProduct] = useState<(typeof products)[0] | null>(null);
-  const [selectedAddOns, setSelectedAddOns] = useState<SelectedAddOns>({});
+  const [selectedAddOns, setSelectedAddOns] = useState<Record<number, boolean>>({});
 
   // Mock data para complementos (em produção, virá da API)
   const mockAddOns = [
@@ -57,12 +55,12 @@ export default function Catalog() {
   }, [cart]);
 
   // Get unique categories
-  const categories = ["Todos", ...new Set(products.map((p) => p.category))];
+  const categories = ["Todos", ...Array.from(new Set(products.map((p) => p.category)))];
 
   // Filter products by search and category
   const filteredProducts = products.filter((p) => {
     const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "Todos" || p.category === selectedCategory;
+    const matchesCategory = selectedCategory === "Todos" || (p.category && p.category === selectedCategory);
     return matchesSearch && matchesCategory;
   });
 
@@ -172,25 +170,25 @@ export default function Catalog() {
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Category Tabs */}
-        <Tabs
-          value={selectedCategory}
-          onValueChange={setSelectedCategory}
-          className="w-full mb-8"
-        >
+            <Tabs
+      value={selectedCategory}
+      onValueChange={setSelectedCategory}
+      className="w-full mb-8"
+    >
           <TabsList className="w-full justify-start bg-white border-b border-orange-200 rounded-none h-auto p-0">
             {categories.map((category) => (
               <TabsTrigger
-                key={category}
-                value={category}
+                key={category || "todos"}
+                value={category || "Todos"}
                 className="rounded-none border-b-2 border-transparent data-[state=active]:border-orange-600 data-[state=active]:bg-orange-50 px-6 py-3"
               >
-                {category}
+                {category || "Todos"}
               </TabsTrigger>
             ))}
           </TabsList>
 
           {/* Products Grid */}
-          <TabsContent value={selectedCategory} className="mt-8">
+          <TabsContent value={selectedCategory || "Todos"} className="mt-8">
             {filteredProducts.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-gray-500 text-lg">Nenhum produto encontrado</p>
@@ -226,9 +224,9 @@ export default function Catalog() {
                       </p>
 
                       <div className="flex items-center justify-between">
-                        <span className="text-2xl font-bold text-orange-600">
-                          R$ {(product.price / 100).toFixed(2)}
-                        </span>
+                      <span className="text-2xl font-bold text-orange-600">
+                        R$ {((product.price || 0) / 100).toFixed(2)}
+                      </span>
                         <Button
                           size="sm"
                           className="bg-orange-600 hover:bg-orange-700"
@@ -301,12 +299,12 @@ export default function Catalog() {
                             <Checkbox
                               id={`addon-${addOn.id}`}
                               checked={selectedAddOns[addOn.id] || false}
-                              onCheckedChange={(checked) => {
-                                setSelectedAddOns((prev) => ({
-                                  ...prev,
-                                  [addOn.id]: checked,
-                                }));
-                              }}
+              onCheckedChange={(checked: boolean) => {
+                setSelectedAddOns((prev) => ({
+                  ...prev,
+                  [addOn.id]: checked === true,
+                }));
+              }}
                             />
                             <label
                               htmlFor={`addon-${addOn.id}`}
