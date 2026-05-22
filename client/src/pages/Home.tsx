@@ -174,19 +174,46 @@ export default function Home() {
       </section>
 
       {/* Payment Security Section */}
-      <section className="w-full bg-black py-16 px-6 border-b border-gray-900">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-center gap-3 mb-12">
+      <section className="w-full bg-black py-12 px-6 border-b border-gray-900 overflow-hidden">
+        <div className="max-w-full">
+          <div className="flex items-center justify-center gap-3 mb-8">
             <Shield className="w-5 h-5" style={{ color: SITE_CONFIG.colors.primary }} />
             <h3 className="text-xs font-bold tracking-widest">PAGAMENTO SEGURO</h3>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-12">
-            {["Visa", "Mastercard", "Elo", "American Express"].map((card) => (
-              <div key={card} className="text-gray-500 font-semibold text-sm">
-                {card}
-              </div>
-            ))}
+          
+          {/* Carousel de Bandeiras */}
+          <div className="overflow-hidden">
+            <div className="flex gap-16 items-center justify-center py-4 animate-scroll" style={{
+              animation: 'scroll 30s linear infinite',
+            }}>
+              {/* Primeira sequência */}
+              {["Mastercard", "Elo", "American Express", "Visa"].map((card, i) => (
+                <div key={`first-${i}`} className="flex-shrink-0 text-gray-400 font-semibold text-sm whitespace-nowrap">
+                  {card}
+                </div>
+              ))}
+              {/* Segunda sequência (para efeito de loop contínuo) */}
+              {["Mastercard", "Elo", "American Express", "Visa"].map((card, i) => (
+                <div key={`second-${i}`} className="flex-shrink-0 text-gray-400 font-semibold text-sm whitespace-nowrap">
+                  {card}
+                </div>
+              ))}
+            </div>
           </div>
+          
+          <style>{`
+            @keyframes scroll {
+              0% {
+                transform: translateX(0);
+              }
+              100% {
+                transform: translateX(-50%);
+              }
+            }
+            .animate-scroll {
+              animation: scroll 30s linear infinite;
+            }
+          `}</style>
         </div>
       </section>
 
