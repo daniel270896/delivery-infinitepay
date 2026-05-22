@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLocation } from "wouter";
-import { ChevronRight, MapPin, Phone, Star } from "lucide-react";
+import { ChevronRight, MapPin, Phone, CheckCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 
-// Configuração exata do site baseada no JSON da InfinitePay
 const SITE_CONFIG = {
   name: "Era do Xis",
   subtitle: "Burger artesanal & rápido",
@@ -22,28 +22,28 @@ const SITE_CONFIG = {
   },
   showcase: [
     {
-      name: "Smash Burger Artesanal",
-      price: "R$ 32",
-      description: "Hambúrguer smash de 180g com queijo cheddar derretido, pão brioche maçaricado e molho especial da casa",
-      image: "https://storage.googleapis.com/cdn-jim-app-assets-production/jim-product-catalog/mcc_templates/5814/p0.png",
+      name: "Batatas Rústicas Premium",
+      price: "R$ 28,00",
+      description: "Porção grande de batatas rústicas com cheddar cremoso e bacon crocante",
+      image: "https://storage.googleapis.com/cdn-jim-app-assets-production/jim-product-catalog/mcc_templates/5814/p3.png",
     },
     {
       name: "Combo Família (4 pessoas)",
-      price: "R$ 89",
+      price: "R$ 89,00",
       description: "2 smash burgers, 2 porções grandes de batatas rústicas e 4 refrigerantes",
       image: "https://storage.googleapis.com/cdn-jim-app-assets-production/jim-product-catalog/mcc_templates/5814/p1.png",
     },
     {
       name: "Milkshake Ovomaltine",
-      price: "R$ 24",
+      price: "R$ 24,00",
       description: "Milkshake cremoso de baunilha com calda de ovomaltine, whipped cream e raspas de chocolate belga",
       image: "https://storage.googleapis.com/cdn-jim-app-assets-production/jim-product-catalog/mcc_templates/5814/p2.png",
     },
     {
-      name: "Batatas Rústicas Premium",
-      price: "R$ 28",
-      description: "Porção grande de batatas rústicas com cheddar cremoso e bacon crocante",
-      image: "https://storage.googleapis.com/cdn-jim-app-assets-production/jim-product-catalog/mcc_templates/5814/p3.png",
+      name: "Smash Burger Artesanal",
+      price: "R$ 32,00",
+      description: "Hambúrguer smash de 180g com queijo cheddar derretido, pão brioche maçaricado e molho especial da casa",
+      image: "https://storage.googleapis.com/cdn-jim-app-assets-production/jim-product-catalog/mcc_templates/5814/p0.png",
     },
   ],
   features: [
@@ -54,21 +54,37 @@ const SITE_CONFIG = {
     "Carne 100% bovina selecionada",
     "Wi-Fi gratuito e espaço kids",
   ],
-  testimonials: [
-    "O smash burger é simplesmente o melhor da cidade! Carne suculenta, pão macio e cheddar derretido na medida certa. — Carlos M.",
-    "Peço delivery toda semana. Chega quentinho, embalagem impecável e nunca passam de 25 minutos. Serviço sensacional! — Fernanda L.",
-    "O milkshake de ovomaltine tem uma cremosidade surreal. Meus filhos adoram e eu sou viciado nas batatas rústicas com bacon. — Ricardo S.",
-  ],
+};
+
+const CardBrands = () => {
+  const brands = [
+    { name: "Visa", src: "https://storage.googleapis.com/cdn-jim-app-assets-production/assets/card-brands/visa.svg" },
+    { name: "Mastercard", src: "https://storage.googleapis.com/cdn-jim-app-assets-production/assets/card-brands/mastercard.svg" },
+    { name: "Elo", src: "https://storage.googleapis.com/cdn-jim-app-assets-production/assets/card-brands/elo.svg" },
+    { name: "Amex", src: "https://storage.googleapis.com/cdn-jim-app-assets-production/assets/card-brands/amex.svg" },
+  ];
+
+  return (
+    <div className="flex gap-12 animate-loop-scroll">
+      {[...Array(6)].map((_, setIdx) =>
+        brands.map((brand) => (
+          <div key={`${setIdx}-${brand.name}`} className="flex-shrink-0 w-24 h-12 flex items-center justify-center">
+            <img src={brand.src} alt={brand.name} className="h-8 object-contain opacity-60" />
+          </div>
+        ))
+      )}
+    </div>
+  );
 };
 
 export default function Home() {
   const [, navigate] = useLocation();
 
   return (
-    <div className="w-full bg-black text-white">
-      {/* Hero Section */}
+    <div className="w-full bg-black text-white overflow-hidden">
+      {/* Hero Section - Full Viewport */}
       <section
-        className="relative w-full min-h-screen flex flex-col items-center justify-center px-6 py-20 overflow-hidden"
+        className="relative w-full h-screen flex flex-col items-center justify-center px-6 overflow-hidden"
         style={{
           backgroundImage: `url('${SITE_CONFIG.backgroundImage}')`,
           backgroundSize: "cover",
@@ -94,16 +110,16 @@ export default function Home() {
               color: "#000",
             }}
           >
-            {SITE_CONFIG.showcase[0]?.name ? "Entrega rápida em 30 minutos" : "Entrega rápida em"}
+            Entrega rápida em
           </div>
 
           {/* Título */}
-          <h1 className="text-6xl md:text-7xl font-bold tracking-tight">
+          <h1 className="text-7xl font-bold tracking-tight leading-tight">
             {SITE_CONFIG.name}
           </h1>
 
           {/* Subtítulo */}
-          <p className="text-2xl md:text-3xl font-light opacity-90">
+          <p className="text-2xl font-light opacity-90">
             {SITE_CONFIG.subtitle}
           </p>
 
@@ -115,69 +131,67 @@ export default function Home() {
           {/* CTA Button */}
           <Button
             onClick={() => navigate("/catalog")}
-            className="mt-8 px-8 py-3 text-lg font-semibold rounded-full"
+            className="mt-8 px-8 py-3 text-lg font-semibold rounded-full text-white border-0 hover:opacity-90 transition-opacity"
             style={{
-              backgroundColor: SITE_CONFIG.colors.primaryLight,
-              color: "white",
+              backgroundColor: "white",
+              color: "#000",
             }}
           >
             Pedir Delivery
-            <ChevronRight className="ml-2 w-5 h-5" />
           </Button>
         </div>
       </section>
 
-      {/* Payment Security Section */}
-      <section className="w-full bg-black py-12 px-6 border-b border-gray-900">
+      {/* Payment Security Section - Carrossel de Bandeiras */}
+      <section className="w-full bg-black py-12 px-6 border-b border-gray-900 overflow-hidden">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <div
-              className="w-5 h-5 rounded-full"
-              style={{ backgroundColor: SITE_CONFIG.colors.primary }}
-            />
-            <h3 className="text-xs font-bold tracking-widest">PAGAMENTO SEGURO</h3>
+          <div className="text-center mb-8">
+            <h3 className="text-sm font-bold tracking-widest mb-2">Pagamento Seguro</h3>
+            <p className="text-sm text-gray-400">Aceitamos Visa, Mastercard, Elo, American Express</p>
           </div>
 
-          {/* Bandeiras em Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center justify-center">
-            {["Mastercard", "Elo", "American Express", "Visa"].map((card) => (
-              <div key={card} className="text-center text-gray-400 font-semibold text-sm">
-                {card}
-              </div>
-            ))}
+          {/* Carrossel Infinito */}
+          <div className="w-full overflow-hidden">
+            <style>{`
+              @keyframes loop-scroll {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+              }
+              .animate-loop-scroll {
+                animation: loop-scroll 20s linear infinite;
+              }
+            `}</style>
+            <CardBrands />
           </div>
         </div>
       </section>
 
-      {/* Showcase Section */}
+      {/* Showcase Section - Catálogo */}
       <section className="w-full bg-black py-24 px-6">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="text-center mb-16">
-            <div className="inline-block mb-4">
-              <span
-                className="text-xs font-bold tracking-widest"
-                style={{ color: SITE_CONFIG.colors.primary }}
-              >
-                CATÁLOGO
-              </span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Nossos Favoritos</h2>
-            <p className="text-gray-400">Cardápio</p>
+            <span
+              className="text-xs font-bold tracking-widest block mb-4"
+              style={{ color: SITE_CONFIG.colors.primary }}
+            >
+              Catálogo
+            </span>
+            <h2 className="text-5xl font-bold mb-4">Nosso Cardápio</h2>
           </div>
 
-          {/* Grid de Produtos */}
+          {/* Grid de Produtos - 4 colunas */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {SITE_CONFIG.showcase.map((product) => (
               <Card
                 key={product.name}
-                className="bg-gray-900 border-gray-800 overflow-hidden hover:border-gray-700 transition-all duration-300"
+                className="bg-transparent border-0 overflow-hidden group cursor-pointer"
               >
-                <div className="relative aspect-square overflow-hidden bg-gray-800">
+                <div className="relative aspect-square overflow-hidden bg-gray-800 rounded-lg">
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
                 <div className="p-4 space-y-3">
@@ -192,7 +206,7 @@ export default function Home() {
                     </span>
                     <Button
                       size="sm"
-                      className="rounded-full"
+                      className="rounded-full text-white hover:opacity-90 transition-opacity"
                       style={{
                         backgroundColor: SITE_CONFIG.colors.primary,
                         color: "white",
@@ -209,7 +223,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* Features Section - Nosso Diferencial */}
       <section
         className="w-full py-24 px-6"
         style={{
@@ -217,42 +231,17 @@ export default function Home() {
         }}
       >
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold mb-16 text-center">Nosso Diferencial</h2>
+          <h2 className="text-5xl font-bold mb-16 text-center">Nosso Diferencial</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {SITE_CONFIG.features.map((feature, index) => (
               <div key={index} className="flex gap-4">
-                <div
-                  className="w-6 h-6 rounded-full flex-shrink-0 mt-1"
-                  style={{ backgroundColor: SITE_CONFIG.colors.primary }}
+                <CheckCircle
+                  className="w-6 h-6 flex-shrink-0 mt-1"
+                  style={{ color: SITE_CONFIG.colors.primary }}
                 />
                 <p className="text-lg">{feature}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section */}
-      <section className="w-full bg-black py-24 px-6">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold mb-16 text-center">Quem Ama</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {SITE_CONFIG.testimonials.map((testimonial, index) => (
-              <Card key={index} className="bg-gray-900 border-gray-800 p-6">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="w-4 h-4"
-                      style={{ color: SITE_CONFIG.colors.accent }}
-                      fill={SITE_CONFIG.colors.accent}
-                    />
-                  ))}
-                </div>
-                <p className="text-gray-300 italic">{testimonial}</p>
-              </Card>
             ))}
           </div>
         </div>
@@ -265,32 +254,30 @@ export default function Home() {
           background: SITE_CONFIG.colors.gradientPrice,
         }}
       >
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold mb-8 text-center">Localização</h2>
+        <div className="max-w-7xl mx-auto text-center space-y-8">
+          <h2 className="text-5xl font-bold">Localização</h2>
 
           <div className="flex items-center justify-center gap-3">
             <MapPin className="w-6 h-6" style={{ color: SITE_CONFIG.colors.accent }} />
             <p className="text-xl">{SITE_CONFIG.location}</p>
           </div>
 
-          <div className="mt-8 text-center">
-            <Button
-              variant="outline"
-              className="border-white text-white hover:bg-white hover:text-black"
-            >
-              Como Chegar
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            className="border-white text-white hover:bg-white hover:text-black"
+          >
+            Como Chegar
+          </Button>
         </div>
       </section>
 
       {/* Contact Section */}
       <section className="w-full bg-black py-24 px-6 border-t border-gray-900">
         <div className="max-w-7xl mx-auto text-center space-y-8">
-          <h2 className="text-4xl md:text-5xl font-bold">Entre em Contato</h2>
+          <h2 className="text-5xl font-bold">Entre em Contato</h2>
 
           <Button
-            className="px-8 py-3 text-lg font-semibold rounded-full"
+            className="px-8 py-3 text-lg font-semibold rounded-full text-white hover:opacity-90 transition-opacity"
             style={{
               backgroundColor: SITE_CONFIG.colors.primary,
               color: "white",
