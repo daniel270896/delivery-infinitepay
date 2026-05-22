@@ -207,3 +207,9 @@ export async function linkProductAddOn(data: InsertProductAddOn) {
   if (!db) throw new Error("Database not available");
   return db.insert(productAddOns).values(data);
 }
+
+export async function getAllOrders() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(orders).orderBy(orders.createdAt);
+}

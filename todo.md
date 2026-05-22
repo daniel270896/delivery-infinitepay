@@ -21,7 +21,7 @@
 - [x] Criar página de Catálogo com grid de produtos
 - [x] Implementar filtro por categoria
 - [x] Implementar busca de produtos
-- [ ] Criar modal/drawer de detalhes do produto
+- [x] Criar modal/drawer de detalhes do produto
 
 ## Frontend - Carrinho
 - [x] Criar componente de Carrinho (sidebar ou drawer)
@@ -62,7 +62,7 @@
 - [x] Buscar dados reais do pedido na página de confirmação via backend
 
 ## Melhorias Futuras
-- [ ] Implementar filtro por categoria real no catálogo
+- [x] Implementar filtro por categoria real no catálogo (sistema de categorias na Home)
 - [ ] Centralizar configuração da InfinitePay em env/config
 - [ ] Implementar notificações por email
 - [ ] Adicionar sistema de avaliações de produtos
@@ -81,3 +81,24 @@
 - [x] Implementar carrinho flutuante com total
 - [x] Remover página Catalog duplicada
 - [x] Testar fluxo completo: produto → modal → carrinho → checkout
+
+## Dashboard Admin
+- [x] Criar página de Dashboard admin (protegida, apenas admin)
+- [x] Listar todos os pedidos com status
+- [x] Filtrar pedidos por status (pendente, pago, em preparo, entregue, cancelado)
+- [ ] Atualizar status do pedido
+- [x] Ver detalhes do pedido (cliente, itens, total, endereço)
+- [ ] Cancelar pedido
+
+## Fluxo WhatsApp
+- [ ] Adicionar botão de WhatsApp na Home com link de contato
+- [ ] Enviar dados do pedido para WhatsApp do restaurante quando confirmado
+- [ ] Enviar confirmação de pagamento para WhatsApp do cliente
+- [ ] Enviar atualizações de status (em preparo, enviado, finalizado) para cliente
+- [ ] Integrar API de WhatsApp (Twilio ou similar) para automação
+
+## Sistema de Avaliações
+- [ ] Criar tabela de avaliações (id, pedidoId, rating, comentário, createdAt)
+- [ ] Implementar API para criar avaliação
+- [ ] Exibir avaliações na página de confirmação de pedido
+- [ ] Mostrar média de avaliações no catálogo
