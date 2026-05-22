@@ -24,6 +24,11 @@ export const appRouter = router({
     getById: publicProcedure.input(z.number()).query(({ input }) => db.getProductById(input)),
   }),
 
+  addOns: router({
+    list: publicProcedure.query(() => db.getAddOns()),
+    getByProductId: publicProcedure.input(z.number()).query(({ input }) => db.getAddOnsByProductId(input)),
+  }),
+
   orders: router({
     create: publicProcedure
       .input(

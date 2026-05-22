@@ -67,3 +67,10 @@
 - [ ] Implementar notificações por email
 - [ ] Adicionar sistema de avaliações de produtos
 - [ ] Criar dashboard de admin para gerenciar pedidos
+
+## Melhorias do Catálogo
+- [x] Criar tabela de complementos (adicionais como queijo, bacon, etc)
+- [x] Implementar abas de categorias no catálogo
+- [x] Criar modal com detalhes do produto e complementos
+- [ ] Adicionar fotos aos produtos
+- [x] Implementar busca e filtros avançados

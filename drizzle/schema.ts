@@ -87,3 +87,27 @@ export const transactions = mysqlTable("transactions", {
 
 export type Transaction = typeof transactions.$inferSelect;
 export type InsertTransaction = typeof transactions.$inferInsert;
+
+export const addOns = mysqlTable("addOns", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  price: int("price").notNull(), // em centavos
+  category: varchar("category", { length: 100 }).notNull(), // ex: "Queijo", "Bacon", "Molhos"
+  active: int("active").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AddOn = typeof addOns.$inferSelect;
+export type InsertAddOn = typeof addOns.$inferInsert;
+
+export const productAddOns = mysqlTable("productAddOns", {
+  id: int("id").autoincrement().primaryKey(),
+  productId: int("productId").notNull(),
+  addOnId: int("addOnId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ProductAddOn = typeof productAddOns.$inferSelect;
+export type InsertProductAddOn = typeof productAddOns.$inferInsert;

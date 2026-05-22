@@ -1,6 +1,6 @@
 import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, orders, orderItems, transactions, InsertProduct, InsertOrder, InsertOrderItem, InsertTransaction } from "../drizzle/schema";
+import { InsertUser, users, products, orders, orderItems, transactions, addOns, productAddOns, InsertProduct, InsertOrder, InsertOrderItem, InsertTransaction, InsertAddOn, InsertProductAddOn } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -176,4 +176,34 @@ export async function getTransactionByOrderId(orderId: number) {
   if (!db) return undefined;
   const result = await db.select().from(transactions).where(eq(transactions.orderId, orderId)).limit(1);
   return result.length > 0 ? result[0] : undefined;
+}
+
+// Add-ons
+export async function getAddOns() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(addOns).where(eq(addOns.active, 1));
+}
+
+export async function getAddOnsByProductId(productId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const result = await db
+    .select()
+    .from(addOns)
+    .innerJoin(productAddOns, eq(addOns.id, productAddOns.addOnId))
+    .where(and(eq(productAddOns.productId, productId), eq(addOns.active, 1)));
+  return result.map((row) => row.addOns);
+}
+
+export async function createAddOn(data: InsertAddOn) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.insert(addOns).values(data);
+}
+
+export async function linkProductAddOn(data: InsertProductAddOn) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.insert(productAddOns).values(data);
 }

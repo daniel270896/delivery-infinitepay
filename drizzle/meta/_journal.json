@@ -15,6 +15,13 @@
       "when": 1779438539374,
       "tag": "0001_daily_the_santerians",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1779468987161,
+      "tag": "0002_panoramic_dark_phoenix",
+      "breakpoints": true
     }
   ]
 }
