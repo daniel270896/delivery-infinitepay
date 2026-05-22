@@ -72,5 +72,5 @@
 - [x] Criar tabela de complementos (adicionais como queijo, bacon, etc)
 - [x] Implementar abas de categorias no catálogo
 - [x] Criar modal com detalhes do produto e complementos
-- [ ] Adicionar fotos aos produtos
+- [x] Adicionar fotos aos produtos (28 imagens vinculadas)
 - [x] Implementar busca e filtros avançados
