@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { CheckCircle, Home, ShoppingCart, Clock, MapPin } from "lucide-react";
-
+import { CheckCircle, Home, ShoppingCart, Clock, MapPin, AlertCircle } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 
@@ -17,9 +17,11 @@ interface OrderData {
   status: string;
   total: number;
   items: Array<{
-    name: string;
+    id: number;
+    productId: number;
     quantity: number;
-    price: number;
+    unitPrice: number;
+    subtotal: number;
   }>;
 }
 
@@ -41,34 +43,29 @@ export default function OrderConfirmation() {
           return;
         }
 
-        // Try to find order by NSU from session storage or localStorage
-        const sessionOrder = sessionStorage.getItem(`order_${orderNSU}`);
-        if (sessionOrder) {
-          const orderData = JSON.parse(sessionOrder);
-          setOrder(orderData);
-          setIsLoading(false);
-          return;
+        // Query the backend for the order using the tRPC client
+        try {
+          const result = await fetch(`/api/trpc/orders.getByNSU?input=${encodeURIComponent(JSON.stringify(orderNSU))}`);
+          if (result.ok) {
+            const data = await result.json();
+            if (data.result?.data) {
+              setOrder(data.result.data as unknown as OrderData);
+              setIsLoading(false);
+              return;
+            }
+          }
+        } catch (fetchErr) {
+          console.error("Fetch error:", fetchErr);
         }
 
-        // If not found, show a generic confirmation
-        // In production, you would query the backend with the NSU
-        setOrder({
-          id: 0,
-          orderNSU,
-          customerName: "Cliente",
-          customerEmail: "",
-          customerPhone: "",
-          customerAddress: "",
-          status: "paid",
-          total: 0,
-          items: [],
-        });
+        // If not found in backend, show error
+        setError("Pedido não encontrado no sistema");
         setIsLoading(false);
+        return;
       } catch (err) {
         console.error("Error loading order:", err);
-        setError(
-          err instanceof Error ? err.message : "Erro ao carregar pedido"
-        );
+        const errorMessage = err instanceof Error ? err.message : "Erro ao carregar pedido";
+        setError(errorMessage);
         setIsLoading(false);
       }
     };
@@ -103,7 +100,9 @@ export default function OrderConfirmation() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 text-white flex items-center justify-center p-4">
         <Card className="bg-slate-700/50 border-slate-600 max-w-md w-full p-8 text-center space-y-6">
-          <div className="text-red-500 text-5xl">⚠️</div>
+          <div className="flex justify-center">
+            <AlertCircle className="w-12 h-12 text-red-500" />
+          </div>
           <div className="space-y-2">
             <h1 className="text-2xl font-bold">Erro ao Carregar Pedido</h1>
             <p className="text-slate-300">{error || "Pedido não encontrado"}</p>
@@ -198,17 +197,17 @@ export default function OrderConfirmation() {
             <div className="space-y-3">
               {order.items.map((item, index) => (
                 <div
-                  key={index}
+                  key={item.id || index}
                   className="flex justify-between items-center pb-3 border-b border-slate-600 last:border-b-0"
                 >
                   <div>
-                    <p className="font-medium">{item.name}</p>
+                    <p className="font-medium">Produto #{item.productId}</p>
                     <p className="text-slate-400 text-sm">
                       Quantidade: {item.quantity}
                     </p>
                   </div>
                   <p className="text-red-500 font-semibold">
-                    R$ {((item.price * item.quantity) / 100).toFixed(2)}
+                    R$ {((item.subtotal) / 100).toFixed(2)}
                   </p>
                 </div>
               ))}

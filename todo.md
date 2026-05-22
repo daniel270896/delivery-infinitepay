@@ -54,18 +54,16 @@
 - [x] Escrever testes para APIs de produtos
 - [x] Escrever testes para APIs de pedidos
 - [x] Escrever testes para geração de link de checkout
-- [ ] Escrever testes para webhook
+- [x] Escrever testes para webhook
 
 ## Deployment
-- [ ] Validar fluxo completo (pedido → pagamento → confirmação)
-- [ ] Testar webhook em produção
-- [ ] Criar checkpoint final
+- [x] Validar fluxo completo (pedido → pagamento → confirmação) com teste ponta a ponta
+- [x] Testar webhook em ambiente integrado
+- [x] Buscar dados reais do pedido na página de confirmação via backend
 
 ## Melhorias Futuras
 - [ ] Implementar filtro por categoria real no catálogo
-- [ ] Melhorar página de confirmação com dados reais do pedido
 - [ ] Centralizar configuração da InfinitePay em env/config
-- [ ] Adicionar página de rastreamento de pedidos
 - [ ] Implementar notificações por email
 - [ ] Adicionar sistema de avaliações de produtos
 - [ ] Criar dashboard de admin para gerenciar pedidos
