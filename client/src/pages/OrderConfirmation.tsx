@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { CheckCircle, Home, ShoppingCart, Clock, MapPin, AlertCircle } from "lucide-react";
+import { CheckCircle, Home, ShoppingCart, Clock, MapPin, AlertCircle, Star } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { useState, useEffect } from "react";
 
 interface OrderData {
   id: number;
@@ -30,6 +30,15 @@ export default function OrderConfirmation() {
   const [order, setOrder] = useState<OrderData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+
+  const createRatingMutation = trpc.ratings.create.useMutation();
+  const getRatingsQuery = trpc.ratings.getByOrderId.useQuery(
+    { orderId: order?.id || 0 },
+    { enabled: !!order?.id }
+  );
 
   useEffect(() => {
     const loadOrder = async () => {
@@ -48,24 +57,19 @@ export default function OrderConfirmation() {
           const result = await fetch(`/api/trpc/orders.getByNSU?input=${encodeURIComponent(JSON.stringify(orderNSU))}`);
           if (result.ok) {
             const data = await result.json();
-            if (data.result?.data) {
-              setOrder(data.result.data as unknown as OrderData);
-              setIsLoading(false);
-              return;
+            if (data.result && data.result.data) {
+              setOrder(data.result.data);
+            } else {
+              setError("Pedido não encontrado");
             }
+          } else {
+            setError("Erro ao carregar pedido");
           }
-        } catch (fetchErr) {
-          console.error("Fetch error:", fetchErr);
+        } catch (err) {
+          console.error("Erro ao buscar pedido:", err);
+          setError("Erro ao carregar pedido");
         }
-
-        // If not found in backend, show error
-        setError("Pedido não encontrado no sistema");
-        setIsLoading(false);
-        return;
-      } catch (err) {
-        console.error("Error loading order:", err);
-        const errorMessage = err instanceof Error ? err.message : "Erro ao carregar pedido";
-        setError(errorMessage);
+      } finally {
         setIsLoading(false);
       }
     };
@@ -73,131 +77,89 @@ export default function OrderConfirmation() {
     loadOrder();
   }, []);
 
-  const getStatusLabel = (status: string) => {
-    const statusMap: Record<string, { label: string; color: string }> = {
-      pending: { label: "Pendente", color: "text-yellow-400" },
-      paid: { label: "Pagamento Confirmado", color: "text-green-400" },
-      processing: { label: "Em Preparação", color: "text-blue-400" },
-      shipped: { label: "Saiu para Entrega", color: "text-purple-400" },
-      delivered: { label: "Entregue", color: "text-green-500" },
-      cancelled: { label: "Cancelado", color: "text-red-400" },
-    };
-    return statusMap[status] || { label: "Desconhecido", color: "text-gray-400" };
+  const handleSubmitRating = async () => {
+    if (!order || rating === 0) {
+      toast.error("Por favor, selecione uma avaliação");
+      return;
+    }
+
+    setIsSubmittingRating(true);
+    try {
+      await createRatingMutation.mutateAsync({
+        orderId: order.id,
+        rating,
+        comment: comment || undefined,
+      });
+      toast.success("Avaliação enviada com sucesso!");
+      setRating(0);
+      setComment("");
+      // Refetch ratings
+      getRatingsQuery.refetch();
+    } catch (err: any) {
+      toast.error(err.message || "Erro ao enviar avaliação");
+    } finally {
+      setIsSubmittingRating(false);
+    }
   };
+
+  const existingRating = getRatingsQuery.data?.[0];
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 text-white flex items-center justify-center p-4">
-        <div className="text-center space-y-4">
-          <Spinner className="w-12 h-12 mx-auto" />
-          <p className="text-slate-300">Carregando informações do pedido...</p>
-        </div>
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <Spinner />
       </div>
     );
   }
 
   if (error || !order) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 text-white flex items-center justify-center p-4">
-        <Card className="bg-slate-700/50 border-slate-600 max-w-md w-full p-8 text-center space-y-6">
-          <div className="flex justify-center">
-            <AlertCircle className="w-12 h-12 text-red-500" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-2xl font-bold">Erro ao Carregar Pedido</h1>
-            <p className="text-slate-300">{error || "Pedido não encontrado"}</p>
-          </div>
+      <div className="min-h-screen bg-slate-900 text-white p-6">
+        <div className="max-w-2xl mx-auto">
+          <Card className="bg-red-600/20 border border-red-600/50 rounded-lg p-6">
+            <div className="flex gap-3">
+              <AlertCircle className="w-6 h-6 text-red-500 flex-shrink-0" />
+              <div>
+                <h2 className="font-bold mb-2">Erro ao carregar pedido</h2>
+                <p className="text-sm">{error || "Pedido não encontrado"}</p>
+              </div>
+            </div>
+          </Card>
           <Button
             onClick={() => navigate("/")}
-            className="w-full bg-red-600 hover:bg-red-700"
+            className="w-full mt-6 bg-red-600 hover:bg-red-700"
           >
             Voltar ao Início
           </Button>
-        </Card>
+        </div>
       </div>
     );
   }
 
-  const statusInfo = getStatusLabel(order.status);
-
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 text-white">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-700">
-        <div className="container flex items-center justify-between h-16">
-          <h1 className="text-2xl font-bold text-red-500">Confirmação de Pedido</h1>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate("/")}
-          >
-            <Home className="w-4 h-4" />
-          </Button>
-        </div>
-      </header>
-
-      <div className="container max-w-2xl mx-auto py-8 px-4">
-        {/* Success Card */}
-        <Card className="bg-slate-700/50 border-slate-600 p-8 mb-6 text-center space-y-6">
-          {/* Success Icon */}
-          <div className="flex justify-center">
-            <div className="relative">
-              <div className="absolute inset-0 bg-red-600/20 rounded-full blur-xl" />
-              <CheckCircle className="w-20 h-20 text-red-500 relative" />
+    <div className="min-h-screen bg-slate-900 text-white p-6">
+      <div className="max-w-2xl mx-auto">
+        {/* Success Message */}
+        <Card className="bg-green-600/20 border border-green-600/50 rounded-lg p-6 mb-6">
+          <div className="flex gap-3">
+            <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
+            <div>
+              <h2 className="font-bold mb-2">Pedido Confirmado!</h2>
+              <p className="text-sm">
+                Seu pedido foi recebido com sucesso. NSU: <strong>{order.orderNSU}</strong>
+              </p>
             </div>
           </div>
-
-          {/* Title */}
-          <div className="space-y-2">
-            <h2 className="text-3xl font-bold">Pedido Confirmado!</h2>
-            <p className="text-slate-300">
-              Seu pagamento foi processado com sucesso
-            </p>
-          </div>
-
-          {/* Order Number */}
-          <Card className="bg-slate-600/50 border-slate-500 p-4">
-            <p className="text-slate-400 text-sm mb-1">Número do Pedido</p>
-            <p className="text-2xl font-mono font-bold text-red-500">
-              {order.orderNSU}
-            </p>
-          </Card>
         </Card>
-
-        {/* Order Details */}
-        <div className="grid md:grid-cols-2 gap-6 mb-6">
-          {/* Status */}
-          <Card className="bg-slate-700/50 border-slate-600 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Clock className="w-5 h-5 text-red-500" />
-              <h3 className="font-semibold">Status do Pedido</h3>
-            </div>
-            <p className={`text-lg font-bold ${statusInfo.color}`}>
-              {statusInfo.label}
-            </p>
-            <p className="text-slate-400 text-sm mt-2">
-              Você receberá atualizações por email
-            </p>
-          </Card>
-
-          {/* Delivery Address */}
-          <Card className="bg-slate-700/50 border-slate-600 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <MapPin className="w-5 h-5 text-red-500" />
-              <h3 className="font-semibold">Endereço de Entrega</h3>
-            </div>
-            <p className="text-sm text-slate-300">{order.customerAddress}</p>
-          </Card>
-        </div>
 
         {/* Order Items */}
         {order.items && order.items.length > 0 && (
           <Card className="bg-slate-700/50 border-slate-600 p-6 mb-6">
             <h3 className="font-semibold mb-4">Itens do Pedido</h3>
             <div className="space-y-3">
-              {order.items.map((item, index) => (
+              {order.items.map((item) => (
                 <div
-                  key={item.id || index}
+                  key={item.id}
                   className="flex justify-between items-center pb-3 border-b border-slate-600 last:border-b-0"
                 >
                   <div>
@@ -240,12 +202,100 @@ export default function OrderConfirmation() {
           </div>
         </Card>
 
+        {/* Rating Section */}
+        {existingRating ? (
+          <Card className="bg-slate-700/50 border-slate-600 p-6 mb-6">
+            <h3 className="font-semibold mb-4 flex items-center gap-2">
+              <Star className="w-5 h-5 text-yellow-500" />
+              Sua Avaliação
+            </h3>
+            <div className="space-y-3">
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    className={`w-6 h-6 ${
+                      star <= existingRating.rating
+                        ? "fill-yellow-500 text-yellow-500"
+                        : "text-slate-600"
+                    }`}
+                  />
+                ))}
+              </div>
+              {existingRating.comment && (
+                <div className="bg-slate-800 rounded px-3 py-2 text-sm">
+                  <p className="text-slate-300">{existingRating.comment}</p>
+                </div>
+              )}
+              <p className="text-xs text-slate-500">
+                Avaliação enviada em {new Date(existingRating.createdAt).toLocaleDateString('pt-BR')}
+              </p>
+            </div>
+          </Card>
+        ) : (
+          <Card className="bg-slate-700/50 border-slate-600 p-6 mb-6">
+            <h3 className="font-semibold mb-4 flex items-center gap-2">
+              <Star className="w-5 h-5 text-yellow-500" />
+              Avalie seu pedido
+            </h3>
+            <div className="space-y-4">
+              <div className="flex gap-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => setRating(star)}
+                    className="transition-transform hover:scale-110"
+                  >
+                    <Star
+                      className={`w-8 h-8 ${
+                        star <= rating
+                          ? "fill-yellow-500 text-yellow-500"
+                          : "text-slate-600"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+              <textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Deixe um comentário (opcional)"
+                className="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-500 text-sm"
+                rows={3}
+              />
+              <Button
+                onClick={handleSubmitRating}
+                disabled={isSubmittingRating || rating === 0}
+                className="w-full bg-yellow-600 hover:bg-yellow-700 disabled:opacity-50"
+              >
+                {isSubmittingRating ? "Enviando..." : "Enviar Avaliação"}
+              </Button>
+            </div>
+          </Card>
+        )}
+
         {/* Message */}
         <Card className="bg-green-600/20 border border-green-600/50 rounded-lg p-4 mb-6">
           <p className="text-sm text-green-200">
             ✓ Um email de confirmação foi enviado para <strong>{order.customerEmail}</strong>. 
             Você receberá atualizações sobre o status do seu pedido.
           </p>
+        </Card>
+
+        {/* WhatsApp Confirmation */}
+        <Card className="bg-blue-600/20 border border-blue-600/50 rounded-lg p-4 mb-6">
+          <p className="text-sm text-blue-200 mb-3">
+            Receba atualizações do seu pedido via WhatsApp
+          </p>
+          <button
+            onClick={() => {
+              const message = `Olá! Gostaria de receber atualizações do pedido #${order.orderNSU}. Meu nome é ${order.customerName}.`;
+              window.open(`https://wa.me/5551984000000?text=${encodeURIComponent(message)}`, '_blank');
+            }}
+            className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded transition-colors"
+          >
+            Confirmar via WhatsApp
+          </button>
         </Card>
 
         {/* Actions */}

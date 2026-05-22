@@ -31,11 +31,15 @@ export default function AdminDashboard() {
   const { user, isAuthenticated, loading } = useAuth();
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [filterStatus, setFilterStatus] = useState<OrderStatus | "all">("all");
+  const [isCancelling, setIsCancelling] = useState(false);
 
   // Fetch orders
   const { data: orders = [] } = trpc.orders.list.useQuery(undefined, {
     enabled: isAuthenticated && user?.role === "admin",
   });
+
+  // Cancel order mutation
+  const cancelOrderMutation = trpc.orders.cancel.useMutation();
 
   // Filter orders
   const filteredOrders = filterStatus === "all" 
@@ -260,6 +264,29 @@ export default function AdminDashboard() {
 
               {/* Actions */}
               <div className="flex gap-3 pt-4">
+                {selectedOrder.status !== "cancelled" && (
+                  <Button
+                    onClick={async () => {
+                      if (confirm("Tem certeza que deseja cancelar este pedido?")) {
+                        setIsCancelling(true);
+                        try {
+                          await cancelOrderMutation.mutateAsync({ orderId: selectedOrder.id });
+                          // Refetch orders
+                          trpc.useUtils().orders.list.invalidate();
+                          setSelectedOrder(null);
+                        } catch (err) {
+                          alert("Erro ao cancelar pedido");
+                        } finally {
+                          setIsCancelling(false);
+                        }
+                      }
+                    }}
+                    disabled={isCancelling}
+                    className="flex-1 bg-red-600 hover:bg-red-700 disabled:opacity-50"
+                  >
+                    {isCancelling ? "Cancelando..." : "Cancelar Pedido"}
+                  </Button>
+                )}
                 <Button
                   onClick={() => setSelectedOrder(null)}
                   className="flex-1 bg-gray-700 hover:bg-gray-600"

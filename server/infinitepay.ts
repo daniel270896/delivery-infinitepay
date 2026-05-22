@@ -5,6 +5,16 @@
 
 import { ENV } from './_core/env';
 
+/**
+ * InfinitePay Configuration
+ * Centralized configuration for all InfinitePay API calls
+ */
+export const INFINITEPAY_CONFIG = {
+  handle: process.env.INFINITEPAY_HANDLE || 'eradoxis',
+  checkoutUrl: process.env.INFINITEPAY_CHECKOUT_URL || 'https://api.checkout.infinitepay.io/links',
+  paymentCheckUrl: process.env.INFINITEPAY_PAYMENT_CHECK_URL || 'https://api.checkout.infinitepay.io/payment_check',
+} as const;
+
 export interface CheckoutPayload {
   handle: string;
   items: Array<{
@@ -42,7 +52,7 @@ export interface WebhookPayload {
  */
 export async function generateCheckoutLink(payload: CheckoutPayload): Promise<CheckoutResponse> {
   try {
-    const response = await fetch("https://api.checkout.infinitepay.io/links", {
+    const response = await fetch(INFINITEPAY_CONFIG.checkoutUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -92,7 +102,7 @@ export async function checkPaymentStatus(payload: {
   error?: string;
 }> {
   try {
-    const response = await fetch("https://api.checkout.infinitepay.io/payment_check", {
+    const response = await fetch(INFINITEPAY_CONFIG.paymentCheckUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

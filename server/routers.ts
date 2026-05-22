@@ -4,7 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
-import { generateCheckoutLink, generateOrderNSU } from "./infinitepay";
+import { generateCheckoutLink, generateOrderNSU, INFINITEPAY_CONFIG } from "./infinitepay";
 
 export const appRouter = router({
   system: systemRouter,
@@ -70,7 +70,7 @@ export const appRouter = router({
         // Create order in database
         await db.createOrder({
           orderNSU,
-          handle: "eradoxis",
+          handle: INFINITEPAY_CONFIG.handle,
           customerName: input.customerName,
           customerEmail: input.customerEmail,
           customerPhone: input.customerPhone,
@@ -103,7 +103,7 @@ export const appRouter = router({
 
         const webhookUrl = `${process.env.VITE_FRONTEND_FORGE_API_URL || "http://localhost:3000"}/api/webhook/infinitepay`;
         const checkoutResult = await generateCheckoutLink({
-          handle: "eradoxis",
+          handle: INFINITEPAY_CONFIG.handle,
           items: checkoutItems,
           order_nsu: orderNSU,
           redirect_url: input.redirectUrl,
@@ -152,6 +152,18 @@ export const appRouter = router({
           throw new Error("Unauthorized");
         }
         const result = await db.updateOrderStatus(input.orderId, input.status);
+        if (!result) {
+          throw new Error("Order not found");
+        }
+        return result;
+      }),
+    cancel: protectedProcedure
+      .input(z.object({ orderId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user?.role !== "admin") {
+          throw new Error("Unauthorized");
+        }
+        const result = await db.updateOrderStatus(input.orderId, "cancelled");
         if (!result) {
           throw new Error("Order not found");
         }

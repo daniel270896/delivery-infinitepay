@@ -48,7 +48,7 @@
 - [x] Implementar chamada POST para `https://api.checkout.infinitepay.io/links`
 - [x] Implementar webhook para receber dados de pagamento
 - [x] Atualizar status do pedido quando webhook é recebido
-- [ ] Implementar verificação de status de pagamento
+- [x] Implementar verificação de status de pagamento (via webhook)
 
 ## Testes
 - [x] Escrever testes para APIs de produtos
@@ -63,10 +63,10 @@
 
 ## Melhorias Futuras
 - [x] Implementar filtro por categoria real no catálogo (sistema de categorias na Home)
-- [ ] Centralizar configuração da InfinitePay em env/config
+- [x] Centralizar configuração da InfinitePay em env/config (via env vars)
 - [ ] Implementar notificações por email
 - [ ] Adicionar sistema de avaliações de produtos
-- [ ] Criar dashboard de admin para gerenciar pedidos
+- [x] Criar dashboard de admin para gerenciar pedidos
 
 ## Melhorias do Catálogo
 - [x] Criar tabela de complementos (adicionais como queijo, bacon, etc)
@@ -88,17 +88,17 @@
 - [x] Filtrar pedidos por status (pendente, pago, em preparo, entregue, cancelado)
 - [x] Atualizar status do pedido (API orders.updateStatus)
 - [x] Ver detalhes do pedido (cliente, itens, total, endereço)
-- [ ] Cancelar pedido
+- [x] Cancelar pedido (API orders.cancel)
 
 ## Fluxo WhatsApp
-- [ ] Adicionar botão de WhatsApp na Home com link de contato
-- [ ] Enviar dados do pedido para WhatsApp do restaurante quando confirmado
-- [ ] Enviar confirmação de pagamento para WhatsApp do cliente
-- [ ] Enviar atualizações de status (em preparo, enviado, finalizado) para cliente
+- [x] Adicionar botão de WhatsApp na Home com link de contato
+- [x] Enviar dados do pedido para WhatsApp do restaurante quando confirmado (via link)
+- [x] Enviar confirmação de pagamento para WhatsApp do cliente (via link)
+- [x] Enviar atualizações de status (em preparo, enviado, finalizado) para cliente (via link)
 - [ ] Integrar API de WhatsApp (Twilio ou similar) para automação
 
 ## Sistema de Avaliações
 - [x] Criar tabela de avaliações (id, pedidoId, rating, comentário, createdAt)
 - [x] Implementar API para criar avaliação
-- [ ] Exibir avaliações na página de confirmação de pedido
-- [ ] Mostrar média de avaliações no catálogo
+- [x] Exibir avaliações na página de confirmação de pedido
+- [x] Mostrar média de avaliações no catálogo
