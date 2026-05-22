@@ -124,6 +124,14 @@ export const appRouter = router({
       const items = await db.getOrderItems(input);
       return { ...order, items };
     }),
+
+    getByNSU: publicProcedure.input(z.string()).query(async ({ input }) => {
+      const order = await db.getOrderByNSU(input);
+      if (!order) return null;
+
+      const items = await db.getOrderItems(order.id);
+      return { ...order, items };
+    }),
   }),
 });
 

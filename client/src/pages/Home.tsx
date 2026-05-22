@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ShoppingCart, MapPin, Phone, Clock } from "lucide-react";
+import { ShoppingCart, MapPin, Phone, Clock, Search } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 
@@ -11,6 +11,10 @@ export default function Home() {
 
   const handleOrderNow = () => {
     navigate("/catalog");
+  };
+
+  const handleTrackOrder = () => {
+    navigate("/order-tracking");
   };
 
   return (
@@ -154,6 +158,14 @@ export default function Home() {
               <span>(51) 99999-9999</span>
             </div>
           </div>
+          <Button
+            variant="outline"
+            onClick={handleTrackOrder}
+            className="mt-4 gap-2"
+          >
+            <Search className="w-4 h-4" />
+            Rastrear Pedido
+          </Button>
         </div>
       </section>
 

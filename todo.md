@@ -12,6 +12,7 @@
 - [x] Implementar `orders.create` - criar novo pedido
 - [ ] Implementar `orders.list` - listar pedidos (admin)
 - [x] Implementar `orders.getById` - obter detalhes do pedido
+- [x] Implementar `orders.getByNSU` - obter detalhes do pedido por NSU (rastreamento)
 - [ ] Implementar `orders.updateStatus` - atualizar status do pedido
 - [x] Implementar `checkout.generateLink` - gerar link de pagamento via InfinitePay API
 - [x] Implementar webhook `/api/webhook/infinitepay` - receber confirmação de pagamento
@@ -34,12 +35,13 @@
 - [x] Validar dados (nome, email, telefone, endereço)
 - [x] Chamar API para gerar link de pagamento
 - [x] Redirecionar para link da InfinitePay
-- [x] Página de confirmação de pagamento
+- [x] Página de confirmação de pagamento com dados reais
 
 ## Frontend - Acompanhamento
-- [ ] Criar página de Acompanhamento de Pedidos
-- [ ] Exibir status do pedido (pendente, pago, em preparação, saiu para entrega, entregue, cancelado)
-- [ ] Mostrar detalhes do pedido e itens
+- [x] Criar página de Acompanhamento de Pedidos (estrutura básica)
+- [x] Implementar rastreamento real por order_nsu consultando o backend
+- [x] Exibir timeline/status reais do pedido com base em dados do backend
+- [x] Mostrar detalhes reais do pedido (itens, quantidades, total, endereço)
 
 ## Integração InfinitePay
 - [x] Configurar credenciais (handle: eradoxis)
