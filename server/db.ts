@@ -1,6 +1,6 @@
 import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, orders, orderItems, transactions, addOns, productAddOns, InsertProduct, InsertOrder, InsertOrderItem, InsertTransaction, InsertAddOn, InsertProductAddOn } from "../drizzle/schema";
+import { InsertUser, users, products, orders, orderItems, transactions, addOns, productAddOns, ratings, InsertProduct, InsertOrder, InsertOrderItem, InsertTransaction, InsertAddOn, InsertProductAddOn, InsertRating } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -135,7 +135,10 @@ export async function getOrderById(id: number) {
 export async function updateOrderStatus(id: number, status: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  return db.update(orders).set({ status: status as any }).where(eq(orders.id, id));
+  const result = await db.update(orders).set({ status: status as any }).where(eq(orders.id, id));
+  // Verify the order exists by fetching it
+  const order = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+  return order.length > 0 ? result : null;
 }
 
 export async function updateOrderWithWebhookData(id: number, webhookData: string, status: string, paymentMethod: string) {
@@ -212,4 +215,40 @@ export async function getAllOrders() {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(orders).orderBy(orders.createdAt);
+}
+
+// Ratings
+export async function createRating(data: InsertRating) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Verify order exists
+  const order = await db.select().from(orders).where(eq(orders.id, data.orderId)).limit(1);
+  if (order.length === 0) {
+    throw new Error("Order not found");
+  }
+  
+  // Check if rating already exists for this order
+  const existingRating = await db.select().from(ratings).where(eq(ratings.orderId, data.orderId)).limit(1);
+  if (existingRating.length > 0) {
+    throw new Error("Rating already exists for this order");
+  }
+  
+  return db.insert(ratings).values(data);
+}
+
+export async function getRatingsByOrderId(orderId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(ratings).where(eq(ratings.orderId, orderId));
+}
+
+export async function getAverageRating(productId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  // This is a simplified version - in production you'd use aggregation
+  const allRatings = await db.select().from(ratings);
+  if (allRatings.length === 0) return 0;
+  const sum = allRatings.reduce((acc, r) => acc + r.rating, 0);
+  return sum / allRatings.length;
 }

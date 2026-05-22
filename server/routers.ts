@@ -5,7 +5,6 @@ import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
 import { generateCheckoutLink, generateOrderNSU } from "./infinitepay";
-import { COOKIE_NAME } from "@shared/const";
 
 export const appRouter = router({
   system: systemRouter,
@@ -146,6 +145,30 @@ export const appRouter = router({
       const orders = await db.getAllOrders();
       return orders;
     }),
+    updateStatus: protectedProcedure
+      .input(z.object({ orderId: z.number(), status: z.enum(["pending", "paid", "preparing", "shipped", "delivered", "cancelled"]) }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user?.role !== "admin") {
+          throw new Error("Unauthorized");
+        }
+        const result = await db.updateOrderStatus(input.orderId, input.status);
+        if (!result) {
+          throw new Error("Order not found");
+        }
+        return result;
+      }),
+  }),
+  ratings: router({
+    create: publicProcedure
+      .input(z.object({ orderId: z.number(), rating: z.number().min(1).max(5), comment: z.string().optional() }))
+      .mutation(async ({ input }) => {
+        return db.createRating(input);
+      }),
+    getByOrderId: publicProcedure
+      .input(z.object({ orderId: z.number() }))
+      .query(async ({ input }) => {
+        return db.getRatingsByOrderId(input.orderId);
+      }),
   }),
 });
 

@@ -10,10 +10,10 @@
 - [x] Implementar `products.list` - listar produtos ativos
 - [x] Implementar `products.getById` - obter detalhes de um produto
 - [x] Implementar `orders.create` - criar novo pedido
-- [ ] Implementar `orders.list` - listar pedidos (admin)
+- [x] Implementar `orders.list` - listar pedidos (admin) com proteção de role
 - [x] Implementar `orders.getById` - obter detalhes do pedido
 - [x] Implementar `orders.getByNSU` - obter detalhes do pedido por NSU (rastreamento)
-- [ ] Implementar `orders.updateStatus` - atualizar status do pedido
+- [x] Implementar `orders.updateStatus` - atualizar status do pedido
 - [x] Implementar `checkout.generateLink` - gerar link de pagamento via InfinitePay API
 - [x] Implementar webhook `/api/webhook/infinitepay` - receber confirmação de pagamento
 
@@ -84,9 +84,9 @@
 
 ## Dashboard Admin
 - [x] Criar página de Dashboard admin (protegida, apenas admin)
-- [x] Listar todos os pedidos com status
+- [x] Listar todos os pedidos com status (API orders.list implementada)
 - [x] Filtrar pedidos por status (pendente, pago, em preparo, entregue, cancelado)
-- [ ] Atualizar status do pedido
+- [x] Atualizar status do pedido (API orders.updateStatus)
 - [x] Ver detalhes do pedido (cliente, itens, total, endereço)
 - [ ] Cancelar pedido
 
@@ -98,7 +98,7 @@
 - [ ] Integrar API de WhatsApp (Twilio ou similar) para automação
 
 ## Sistema de Avaliações
-- [ ] Criar tabela de avaliações (id, pedidoId, rating, comentário, createdAt)
-- [ ] Implementar API para criar avaliação
+- [x] Criar tabela de avaliações (id, pedidoId, rating, comentário, createdAt)
+- [x] Implementar API para criar avaliação
 - [ ] Exibir avaliações na página de confirmação de pedido
 - [ ] Mostrar média de avaliações no catálogo

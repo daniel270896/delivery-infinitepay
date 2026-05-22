@@ -111,3 +111,15 @@ export const productAddOns = mysqlTable("productAddOns", {
 
 export type ProductAddOn = typeof productAddOns.$inferSelect;
 export type InsertProductAddOn = typeof productAddOns.$inferInsert;
+
+// Ratings
+export const ratings = mysqlTable("ratings", {
+  id: int("id").autoincrement().primaryKey(),
+  orderId: int("orderId").notNull().references(() => orders.id),
+  rating: int("rating").notNull(), // 1-5
+  comment: text("comment"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Rating = typeof ratings.$inferSelect;
+export type InsertRating = typeof ratings.$inferInsert;
