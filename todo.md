@@ -74,3 +74,10 @@
 - [x] Criar modal com detalhes do produto e complementos
 - [x] Adicionar fotos aos produtos (28 imagens vinculadas)
 - [x] Implementar busca e filtros avançados
+
+## Integração do Catálogo na Home
+- [ ] Integrar 47 produtos na página Home com grid responsivo
+- [ ] Criar modal de detalhes do produto com complementos
+- [ ] Implementar carrinho flutuante com total
+- [ ] Remover página Catalog duplicada
+- [ ] Testar fluxo completo: produto → modal → carrinho → checkout

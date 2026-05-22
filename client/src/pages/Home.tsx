@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocation } from "wouter";
-import { ChevronRight, MapPin, Phone, CheckCircle } from "lucide-react";
+import { ChevronRight, MapPin, Phone, CheckCircle, ShoppingCart, Plus, Minus, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { trpc } from "@/lib/trpc";
 
 const SITE_CONFIG = {
   name: "Era do Xis",
@@ -56,6 +58,14 @@ const SITE_CONFIG = {
   ],
 };
 
+interface CartItem {
+  productId: number;
+  name: string;
+  price: number;
+  quantity: number;
+  image?: string;
+}
+
 const CardBrands = () => {
   const brands = [
     { name: "Visa", src: "https://storage.googleapis.com/cdn-jim-app-assets-production/assets/card-brands/visa.svg" },
@@ -79,6 +89,79 @@ const CardBrands = () => {
 
 export default function Home() {
   const [, navigate] = useLocation();
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [showCart, setShowCart] = useState(false);
+
+  // Fetch products
+  const { data: products = [] } = trpc.products.list.useQuery();
+
+  // Load cart from localStorage
+  useEffect(() => {
+    const savedCart = localStorage.getItem("cart");
+    if (savedCart) {
+      setCart(JSON.parse(savedCart));
+    }
+  }, []);
+
+  // Save cart to localStorage
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
+  const handleAddToCart = () => {
+    if (!selectedProduct) return;
+
+    const existingItem = cart.find((item) => item.productId === selectedProduct.id);
+
+    if (existingItem) {
+      setCart(
+        cart.map((item) =>
+          item.productId === selectedProduct.id
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        )
+      );
+    } else {
+      setCart([
+        ...cart,
+        {
+          productId: selectedProduct.id,
+          name: selectedProduct.name,
+          price: selectedProduct.price,
+          quantity,
+          image: selectedProduct.image,
+        },
+      ]);
+    }
+
+    setSelectedProduct(null);
+    setQuantity(1);
+  };
+
+  const handleRemoveFromCart = (productId: number) => {
+    setCart(cart.filter((item) => item.productId !== productId));
+  };
+
+  const handleUpdateQuantity = (productId: number, newQuantity: number) => {
+    if (newQuantity <= 0) {
+      handleRemoveFromCart(productId);
+    } else {
+      setCart(
+        cart.map((item) =>
+          item.productId === productId ? { ...item, quantity: newQuantity } : item
+        )
+      );
+    }
+  };
+
+  const cartTotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+  const handleCheckout = () => {
+    if (cart.length === 0) return;
+    navigate("/checkout");
+  };
 
   return (
     <div className="w-full bg-black text-white overflow-hidden">
@@ -92,7 +175,6 @@ export default function Home() {
           backgroundAttachment: "fixed",
         }}
       >
-        {/* Overlay com gradiente exato */}
         <div
           className="absolute inset-0"
           style={{
@@ -100,9 +182,7 @@ export default function Home() {
           }}
         />
 
-        {/* Conteúdo do Hero */}
         <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
-          {/* Badge */}
           <div
             className="inline-block px-6 py-2 rounded-full font-semibold text-sm"
             style={{
@@ -113,24 +193,20 @@ export default function Home() {
             Entrega rápida em
           </div>
 
-          {/* Título */}
           <h1 className="text-7xl font-bold tracking-tight leading-tight">
             {SITE_CONFIG.name}
           </h1>
 
-          {/* Subtítulo */}
           <p className="text-2xl font-light opacity-90">
             {SITE_CONFIG.subtitle}
           </p>
 
-          {/* Descrição */}
           <p className="text-lg opacity-80 max-w-2xl mx-auto leading-relaxed">
             Smash burger na chapa e combos caprichados, feitos na hora. Peça em e receba quentinho, sem demora.
           </p>
 
-          {/* CTA Button */}
           <Button
-            onClick={() => navigate("/catalog")}
+            onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
             className="mt-8 px-8 py-3 text-lg font-semibold rounded-full text-white border-0 hover:opacity-90 transition-opacity"
             style={{
               backgroundColor: "white",
@@ -142,7 +218,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Payment Security Section - Carrossel de Bandeiras */}
+      {/* Payment Security Section */}
       <section className="w-full bg-black py-12 px-6 border-b border-gray-900 overflow-hidden">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-8">
@@ -150,7 +226,6 @@ export default function Home() {
             <p className="text-sm text-gray-400">Aceitamos Visa, Mastercard, Elo, American Express</p>
           </div>
 
-          {/* Carrossel Infinito */}
           <div className="w-full overflow-hidden">
             <style>{`
               @keyframes loop-scroll {
@@ -166,43 +241,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Showcase Section - Catálogo */}
-      <section className="w-full bg-black py-24 px-6">
+      {/* Catalog Section */}
+      <section id="catalog" className="w-full bg-black py-24 px-6">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
           <div className="text-center mb-16">
             <span
               className="text-xs font-bold tracking-widest block mb-4"
               style={{ color: SITE_CONFIG.colors.primary }}
             >
-              Catálogo
+              CATÁLOGO
             </span>
             <h2 className="text-5xl font-bold mb-4">Nosso Cardápio</h2>
           </div>
 
-          {/* Grid de Produtos - 4 colunas */}
+          {/* Grid de Produtos */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {SITE_CONFIG.showcase.map((product) => (
+            {products.map((product: any) => (
               <Card
-                key={product.name}
-                className="bg-transparent border-0 overflow-hidden group cursor-pointer"
+                key={product.id}
+                className="bg-transparent border-2 border-red-600 border-dashed overflow-hidden group cursor-pointer hover:scale-105 transition-transform"
+                onClick={() => setSelectedProduct(product)}
               >
                 <div className="relative aspect-square overflow-hidden bg-gray-800 rounded-lg">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
+                  {product.image && (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    />
+                  )}
                 </div>
                 <div className="p-4 space-y-3">
                   <h3 className="font-bold text-lg">{product.name}</h3>
-                  <p className="text-sm text-gray-400 line-clamp-2">{product.description}</p>
                   <div className="flex items-center justify-between pt-2">
                     <span
                       className="text-xl font-bold"
                       style={{ color: SITE_CONFIG.colors.accent }}
                     >
-                      {product.price}
+                      R$ {(product.price / 100).toFixed(2)}
                     </span>
                     <Button
                       size="sm"
@@ -211,7 +287,10 @@ export default function Home() {
                         backgroundColor: SITE_CONFIG.colors.primary,
                         color: "white",
                       }}
-                      onClick={() => navigate("/catalog")}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedProduct(product);
+                      }}
                     >
                       <ChevronRight className="w-4 h-4" />
                     </Button>
@@ -223,7 +302,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features Section - Nosso Diferencial */}
+      {/* Features Section */}
       <section
         className="w-full py-24 px-6"
         style={{
@@ -292,6 +371,151 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      {/* Product Modal */}
+      <Dialog open={!!selectedProduct} onOpenChange={() => setSelectedProduct(null)}>
+        <DialogContent className="max-w-md bg-gray-900 text-white border-gray-700">
+          <DialogHeader>
+            <DialogTitle>{selectedProduct?.name}</DialogTitle>
+          </DialogHeader>
+
+          {selectedProduct && (
+            <div className="space-y-4">
+              {selectedProduct.image && (
+                <img
+                  src={selectedProduct.image}
+                  alt={selectedProduct.name}
+                  className="w-full h-48 object-cover rounded-lg"
+                />
+              )}
+
+              <p className="text-gray-400">{selectedProduct.description}</p>
+
+              <div className="flex items-center justify-between">
+                <span className="text-2xl font-bold" style={{ color: SITE_CONFIG.colors.accent }}>
+                  R$ {(selectedProduct.price / 100).toFixed(2)}
+                </span>
+                <div className="flex items-center gap-2 bg-gray-800 rounded-lg p-2">
+                  <button
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    className="p-1 hover:bg-gray-700 rounded"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="w-8 text-center">{quantity}</span>
+                  <button
+                    onClick={() => setQuantity(quantity + 1)}
+                    className="p-1 hover:bg-gray-700 rounded"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                onClick={handleAddToCart}
+                className="w-full py-3 text-lg font-semibold rounded-lg text-white"
+                style={{
+                  backgroundColor: SITE_CONFIG.colors.primary,
+                  color: "white",
+                }}
+              >
+                <ShoppingCart className="mr-2 w-5 h-5" />
+                Adicionar ao Carrinho
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Floating Cart Button */}
+      {cart.length > 0 && (
+        <button
+          onClick={() => setShowCart(!showCart)}
+          className="fixed bottom-6 right-6 p-4 rounded-full text-white shadow-lg hover:scale-110 transition-transform z-40"
+          style={{
+            backgroundColor: SITE_CONFIG.colors.primary,
+          }}
+        >
+          <ShoppingCart className="w-6 h-6" />
+          <span className="absolute -top-2 -right-2 bg-yellow-400 text-black w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold">
+            {cart.length}
+          </span>
+        </button>
+      )}
+
+      {/* Cart Drawer */}
+      {showCart && (
+        <div className="fixed bottom-20 right-6 w-96 bg-gray-900 text-white rounded-lg shadow-2xl p-6 z-40 max-h-96 overflow-y-auto">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold">Carrinho</h3>
+            <button onClick={() => setShowCart(false)} className="hover:bg-gray-800 p-1 rounded">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {cart.length === 0 ? (
+            <p className="text-gray-400">Seu carrinho está vazio</p>
+          ) : (
+            <>
+              <div className="space-y-4 mb-4">
+                {cart.map((item) => (
+                  <div key={item.productId} className="flex items-center gap-3 bg-gray-800 p-3 rounded">
+                    {item.image && (
+                      <img src={item.image} alt={item.name} className="w-12 h-12 object-cover rounded" />
+                    )}
+                    <div className="flex-1">
+                      <p className="font-semibold">{item.name}</p>
+                      <p className="text-sm text-gray-400">R$ {(item.price / 100).toFixed(2)}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleUpdateQuantity(item.productId, item.quantity - 1)}
+                        className="p-1 hover:bg-gray-700 rounded"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="w-6 text-center">{item.quantity}</span>
+                      <button
+                        onClick={() => handleUpdateQuantity(item.productId, item.quantity + 1)}
+                        className="p-1 hover:bg-gray-700 rounded"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <button
+                      onClick={() => handleRemoveFromCart(item.productId)}
+                      className="p-1 hover:bg-red-600 rounded"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="border-t border-gray-700 pt-4">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="font-bold">Total:</span>
+                  <span className="text-2xl font-bold" style={{ color: SITE_CONFIG.colors.accent }}>
+                    R$ {cartTotal.toFixed(2)}
+                  </span>
+                </div>
+
+                <Button
+                  onClick={handleCheckout}
+                  className="w-full py-3 text-lg font-semibold rounded-lg text-white"
+                  style={{
+                    backgroundColor: SITE_CONFIG.colors.primary,
+                    color: "white",
+                  }}
+                >
+                  Finalizar Compra
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
