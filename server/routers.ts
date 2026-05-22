@@ -2,9 +2,11 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import * as db from "./db";
+import { generateCheckoutLink, generateOrderNSU } from "./infinitepay";
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,12 +19,112 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  products: router({
+    list: publicProcedure.query(() => db.getProducts()),
+    getById: publicProcedure.input(z.number()).query(({ input }) => db.getProductById(input)),
+  }),
+
+  orders: router({
+    create: publicProcedure
+      .input(
+        z.object({
+          customerName: z.string().min(1),
+          customerEmail: z.string().email(),
+          customerPhone: z.string().min(1),
+          customerAddress: z.string().min(1),
+          items: z.array(
+            z.object({
+              productId: z.number(),
+              quantity: z.number().min(1),
+            })
+          ),
+          redirectUrl: z.string().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const orderNSU = generateOrderNSU();
+        let totalAmount = 0;
+        const items = [];
+
+        // Fetch product details and calculate total
+        for (const item of input.items) {
+          const product = await db.getProductById(item.productId);
+          if (!product) {
+            throw new Error(`Product ${item.productId} not found`);
+          }
+          const subtotal = product.price * item.quantity;
+          totalAmount += subtotal;
+          items.push({
+            productId: item.productId,
+            quantity: item.quantity,
+            unitPrice: product.price,
+            subtotal,
+          });
+        }
+
+        // Create order in database
+        await db.createOrder({
+          orderNSU,
+          handle: "eradoxis",
+          customerName: input.customerName,
+          customerEmail: input.customerEmail,
+          customerPhone: input.customerPhone,
+          customerAddress: input.customerAddress,
+          totalAmount,
+          status: "pending",
+        });
+
+        // Get the created order
+        const order = await db.getOrderByNSU(orderNSU);
+        if (!order) throw new Error("Failed to create order");
+
+        // Create order items
+        for (const item of items) {
+          await db.createOrderItem({
+            orderId: order.id,
+            productId: item.productId,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            subtotal: item.subtotal,
+          });
+        }
+
+        // Generate checkout link
+        const checkoutItems = items.map((item) => ({
+          quantity: item.quantity,
+          price: item.unitPrice,
+          description: `Product ${item.productId}`,
+        }));
+
+        const webhookUrl = `${process.env.VITE_FRONTEND_FORGE_API_URL || "http://localhost:3000"}/api/webhook/infinitepay`;
+        const checkoutResult = await generateCheckoutLink({
+          handle: "eradoxis",
+          items: checkoutItems,
+          order_nsu: orderNSU,
+          redirect_url: input.redirectUrl,
+          webhook_url: webhookUrl,
+        });
+
+        if (!checkoutResult.success) {
+          throw new Error(checkoutResult.error || "Failed to generate checkout link");
+        }
+
+        return {
+          orderId: order.id,
+          orderNSU,
+          checkoutUrl: checkoutResult.checkout_url,
+          slug: checkoutResult.slug,
+        };
+      }),
+
+    getById: publicProcedure.input(z.number()).query(async ({ input }) => {
+      const order = await db.getOrderById(input);
+      if (!order) return null;
+
+      const items = await db.getOrderItems(input);
+      return { ...order, items };
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

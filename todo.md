@@ -1,0 +1,69 @@
+# Delivery InfinitePay - TODO
+
+## Banco de Dados
+- [x] Criar tabela de Produtos (id, nome, descrição, preço, categoria, imagem, ativo)
+- [x] Criar tabela de Pedidos (id, orderNSU, handle, cliente, email, telefone, endereço, status, total, forma_pagamento, webhook_data, createdAt)
+- [x] Criar tabela de Itens do Pedido (id, pedidoId, produtoId, quantidade, preço_unitário, subtotal)
+- [x] Criar tabela de Transações (id, pedidoId, transactionNSU, slug, capturado_em, valor_pago, installments, capture_method)
+
+## APIs tRPC
+- [x] Implementar `products.list` - listar produtos ativos
+- [x] Implementar `products.getById` - obter detalhes de um produto
+- [x] Implementar `orders.create` - criar novo pedido
+- [ ] Implementar `orders.list` - listar pedidos (admin)
+- [x] Implementar `orders.getById` - obter detalhes do pedido
+- [ ] Implementar `orders.updateStatus` - atualizar status do pedido
+- [x] Implementar `checkout.generateLink` - gerar link de pagamento via InfinitePay API
+- [x] Implementar webhook `/api/webhook/infinitepay` - receber confirmação de pagamento
+
+## Frontend - Catálogo
+- [x] Criar página de Catálogo com grid de produtos
+- [x] Implementar filtro por categoria
+- [x] Implementar busca de produtos
+- [ ] Criar modal/drawer de detalhes do produto
+
+## Frontend - Carrinho
+- [x] Criar componente de Carrinho (sidebar ou drawer)
+- [x] Implementar adicionar/remover itens do carrinho
+- [x] Implementar atualizar quantidade
+- [x] Calcular subtotal e total
+- [x] Persistir carrinho no localStorage
+
+## Frontend - Checkout
+- [x] Criar página de Checkout com formulário de dados do cliente
+- [x] Validar dados (nome, email, telefone, endereço)
+- [x] Chamar API para gerar link de pagamento
+- [x] Redirecionar para link da InfinitePay
+- [x] Página de confirmação de pagamento
+
+## Frontend - Acompanhamento
+- [ ] Criar página de Acompanhamento de Pedidos
+- [ ] Exibir status do pedido (pendente, pago, em preparação, saiu para entrega, entregue, cancelado)
+- [ ] Mostrar detalhes do pedido e itens
+
+## Integração InfinitePay
+- [x] Configurar credenciais (handle: eradoxis)
+- [x] Implementar chamada POST para `https://api.checkout.infinitepay.io/links`
+- [x] Implementar webhook para receber dados de pagamento
+- [x] Atualizar status do pedido quando webhook é recebido
+- [ ] Implementar verificação de status de pagamento
+
+## Testes
+- [x] Escrever testes para APIs de produtos
+- [x] Escrever testes para APIs de pedidos
+- [x] Escrever testes para geração de link de checkout
+- [ ] Escrever testes para webhook
+
+## Deployment
+- [ ] Validar fluxo completo (pedido → pagamento → confirmação)
+- [ ] Testar webhook em produção
+- [ ] Criar checkpoint final
+
+## Melhorias Futuras
+- [ ] Implementar filtro por categoria real no catálogo
+- [ ] Melhorar página de confirmação com dados reais do pedido
+- [ ] Centralizar configuração da InfinitePay em env/config
+- [ ] Adicionar página de rastreamento de pedidos
+- [ ] Implementar notificações por email
+- [ ] Adicionar sistema de avaliações de produtos
+- [ ] Criar dashboard de admin para gerenciar pedidos
