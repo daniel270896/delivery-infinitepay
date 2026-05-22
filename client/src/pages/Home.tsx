@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocation } from "wouter";
-import { ChevronRight, MapPin, Phone, CheckCircle, ShoppingCart, Plus, Minus, X } from "lucide-react";
+import { ChevronRight, MapPin, Phone, CheckCircle, ShoppingCart, Plus, Minus, X, ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
@@ -93,9 +93,18 @@ export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [quantity, setQuantity] = useState(1);
   const [showCart, setShowCart] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   // Fetch products
   const { data: products = [] } = trpc.products.list.useQuery();
+
+  // Get unique categories
+  const categories = Array.from(new Set(products.map((p: any) => p.category))).filter(Boolean).sort();
+
+  // Filter products by selected category
+  const filteredProducts = selectedCategory
+    ? products.filter((p: any) => p.category === selectedCategory)
+    : [];
 
   // Load cart from localStorage
   useEffect(() => {
@@ -244,61 +253,102 @@ export default function Home() {
       {/* Catalog Section */}
       <section id="catalog" className="w-full bg-black py-24 px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <span
-              className="text-xs font-bold tracking-widest block mb-4"
-              style={{ color: SITE_CONFIG.colors.primary }}
-            >
-              CATÁLOGO
-            </span>
-            <h2 className="text-5xl font-bold mb-4">Nosso Cardápio</h2>
-          </div>
+          {/* Category Selection View */}
+          {!selectedCategory ? (
+            <>
+              <div className="text-center mb-16">
+                <span
+                  className="text-xs font-bold tracking-widest block mb-4"
+                  style={{ color: SITE_CONFIG.colors.primary }}
+                >
+                  CATÁLOGO
+                </span>
+                <h2 className="text-5xl font-bold mb-4">Escolha uma Categoria</h2>
+              </div>
 
-          {/* Grid de Produtos */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {products.map((product: any) => (
-              <Card
-                key={product.id}
-                className="bg-transparent border-2 border-red-600 border-dashed overflow-hidden group cursor-pointer hover:scale-105 transition-transform"
-                onClick={() => setSelectedProduct(product)}
-              >
-                <div className="relative aspect-square overflow-hidden bg-gray-800 rounded-lg">
-                  {product.image && (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
-                  )}
-                </div>
-                <div className="p-4 space-y-3">
-                  <h3 className="font-bold text-lg">{product.name}</h3>
-                  <div className="flex items-center justify-between pt-2">
-                    <span
-                      className="text-xl font-bold"
-                      style={{ color: SITE_CONFIG.colors.accent }}
-                    >
-                      R$ {(product.price / 100).toFixed(2)}
-                    </span>
-                    <Button
-                      size="sm"
-                      className="rounded-full text-white hover:opacity-90 transition-opacity"
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {categories.map((category) => {
+                  const categoryProducts = products.filter((p: any) => p.category === category);
+                  return (
+                    <button
+                      key={category}
+                      onClick={() => setSelectedCategory(category)}
+                      className="p-8 rounded-lg border-2 border-red-600 border-dashed hover:scale-105 transition-transform text-left group"
                       style={{
-                        backgroundColor: SITE_CONFIG.colors.primary,
-                        color: "white",
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedProduct(product);
+                        backgroundColor: "rgba(0, 0, 0, 0.5)",
                       }}
                     >
-                      <ChevronRight className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
+                      <h3 className="text-2xl font-bold mb-2">{category}</h3>
+                      <p className="text-gray-400 mb-4">{categoryProducts.length} produtos</p>
+                      <div className="flex items-center gap-2 text-red-600 group-hover:gap-4 transition-all">
+                        <span>Ver produtos</span>
+                        <ChevronRight className="w-5 h-5" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Products View */}
+              <div className="mb-8 flex items-center gap-4">
+                <button
+                  onClick={() => setSelectedCategory(null)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  Voltar
+                </button>
+                <h2 className="text-3xl font-bold flex-1">{selectedCategory}</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {filteredProducts.map((product: any) => (
+                  <Card
+                    key={product.id}
+                    className="bg-transparent border-2 border-red-600 border-dashed overflow-hidden group cursor-pointer hover:scale-105 transition-transform"
+                    onClick={() => setSelectedProduct(product)}
+                  >
+                    <div className="relative aspect-square overflow-hidden bg-gray-800 rounded-lg">
+                      {product.image && (
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                        />
+                      )}
+                    </div>
+                    <div className="p-4 space-y-3">
+                      <h3 className="font-bold text-lg">{product.name}</h3>
+                      <div className="flex items-center justify-between pt-2">
+                        <span
+                          className="text-xl font-bold"
+                          style={{ color: SITE_CONFIG.colors.accent }}
+                        >
+                          R$ {(product.price / 100).toFixed(2)}
+                        </span>
+                        <Button
+                          size="sm"
+                          className="rounded-full text-white hover:opacity-90 transition-opacity"
+                          style={{
+                            backgroundColor: SITE_CONFIG.colors.primary,
+                            color: "white",
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedProduct(product);
+                          }}
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </section>
 
