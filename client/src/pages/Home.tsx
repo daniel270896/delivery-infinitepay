@@ -56,7 +56,7 @@ const PAYMENT_METHODS = [
 ];
 
 interface CartItem {
-  id: number;
+  productId: number;
   name: string;
   price: number;
   quantity: number;
@@ -83,30 +83,30 @@ export default function Home() {
   // Adicionar item ao carrinho
   const addToCart = (product: any) => {
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
+      const existing = prev.find((item) => item.productId === product.id);
       if (existing) {
         return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.productId === product.id ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
-      return [...prev, { ...product, quantity: 1 }];
+      return [...prev, { productId: product.id, name: product.name, price: product.price, quantity: 1 }];
     });
     toast.success(`${product.name} adicionado ao carrinho!`);
   };
 
   // Remover item do carrinho
-  const removeFromCart = (id: number) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
+  const removeFromCart = (productId: number) => {
+    setCart((prev) => prev.filter((item) => item.productId !== productId));
   };
 
   // Atualizar quantidade
-  const updateQuantity = (id: number, quantity: number) => {
+  const updateQuantity = (productId: number, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(id);
+      removeFromCart(productId);
       return;
     }
     setCart((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, quantity } : item))
+      prev.map((item) => (item.productId === productId ? { ...item, quantity } : item))
     );
   };
 
@@ -390,27 +390,27 @@ export default function Home() {
             ) : (
               <div className="space-y-4">
                 {cart.map((item) => (
-                  <div key={item.id} className="flex justify-between items-center p-4 border rounded-lg">
+                  <div key={item.productId} className="flex justify-between items-center p-4 border rounded-lg">
                     <div>
                       <h4 className="font-bold">{item.name}</h4>
                       <p className="text-sm text-gray-500">R$ {item.price.toFixed(2)}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        onClick={() => updateQuantity(item.productId, item.quantity - 1)}
                         className="px-2 py-1 bg-gray-200 rounded"
                       >
                         -
                       </button>
                       <span className="w-8 text-center">{item.quantity}</span>
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        onClick={() => updateQuantity(item.productId, item.quantity + 1)}
                         className="px-2 py-1 bg-gray-200 rounded"
                       >
                         +
                       </button>
                       <button
-                        onClick={() => removeFromCart(item.id)}
+                        onClick={() => removeFromCart(item.productId)}
                         className="px-2 py-1 bg-red-500 text-white rounded ml-2"
                       >
                         ✕
