@@ -52,6 +52,14 @@ export const orders = mysqlTable("orders", {
   totalAmount: int("totalAmount").notNull(), // em centavos
   paymentMethod: varchar("paymentMethod", { length: 50 }), // "pix" ou "credit_card"
   webhookData: text("webhookData"), // JSON com dados do webhook
+  
+  // Campos de pagamento InfinitePay
+  payment_provider: varchar("payment_provider", { length: 50 }), // "infinitepay"
+  payment_reference: varchar("payment_reference", { length: 100 }), // ID da cobrança na InfinitePay
+  payment_status: varchar("payment_status", { length: 50 }), // "pending", "approved", "failed", etc.
+  payment_slug: varchar("payment_slug", { length: 100 }), // Slug da fatura na InfinitePay
+  payment_transaction_nsu: varchar("payment_transaction_nsu", { length: 100 }), // ID único da transação na InfinitePay
+  
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

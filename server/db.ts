@@ -252,3 +252,40 @@ export async function getAverageRating(productId: number) {
   const sum = allRatings.reduce((acc, r) => acc + r.rating, 0);
   return sum / allRatings.length;
 }
+
+export async function updateOrderPaymentInfo(
+  id: number,
+  paymentProvider: string,
+  paymentReference: string,
+  paymentStatus: string
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.update(orders).set({
+    payment_provider: paymentProvider,
+    payment_reference: paymentReference,
+    payment_status: paymentStatus,
+  }).where(eq(orders.id, id));
+}
+
+export async function updateOrderPaymentStatus(
+  id: number,
+  paymentStatus: string,
+  orderStatus?: string,
+  paymentSlug?: string,
+  transactionNsu?: string
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const updateData: any = { payment_status: paymentStatus };
+  if (orderStatus) {
+    updateData.status = orderStatus;
+  }
+  if (paymentSlug) {
+    updateData.payment_slug = paymentSlug;
+  }
+  if (transactionNsu) {
+    updateData.payment_transaction_nsu = transactionNsu;
+  }
+  return db.update(orders).set(updateData).where(eq(orders.id, id));
+}

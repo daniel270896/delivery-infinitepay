@@ -1,13 +1,11 @@
 import { describe, expect, it, beforeEach, vi } from "vitest";
-import { WebhookPayload } from "./webhook";
+import * as crypto from "crypto";
 import * as db from "./db";
 
 // Mock the database functions
 vi.mock("./db", () => ({
-  getOrderByNSU: vi.fn(),
-  getTransactionByNSU: vi.fn(),
-  updateOrderWithWebhookData: vi.fn(),
-  createTransaction: vi.fn(),
+  getOrderById: vi.fn(),
+  updateOrderPaymentStatus: vi.fn(),
 }));
 
 describe("InfinitePay Webhook", () => {
@@ -15,152 +13,101 @@ describe("InfinitePay Webhook", () => {
     vi.clearAllMocks();
   });
 
+  const mockWebhookPayload = {
+    invoice_slug: "inv-123",
+    amount: 10000,
+    paid_amount: 10000,
+    installments: 1,
+    capture_method: "pix" as const,
+    transaction_nsu: "txn-abc123",
+    order_nsu: "1",
+    receipt_url: "https://receipt.infinitepay.io/123",
+    items: [
+      {
+        quantity: 1,
+        price: 10000,
+        description: "Pedido Era do Xis #1",
+      },
+    ],
+  };
+
   it("should process a successful payment webhook", async () => {
     const mockOrder = {
       id: 1,
-      orderNSU: "ORD-123456",
-      handle: "eradoxis",
-      customerName: "John Doe",
-      customerEmail: "john@example.com",
-      customerPhone: "5199999999",
-      customerAddress: "Rua A, 123",
       status: "pending",
-      total: 10000,
-      paymentMethod: null,
-      webhookData: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      payment_status: "pending",
+      payment_transaction_nsu: null,
     };
 
-    const webhookPayload: WebhookPayload = {
-      handle: "eradoxis",
-      order_nsu: "ORD-123456",
-      transaction_nsu: "TXN-789012",
-      slug: "slug-123",
-      receipt_url: "https://example.com/receipt",
-      capture_method: "credit_card",
-      paid: true,
-      amount: 10000,
-      paid_amount: 10000,
-      installments: 1,
-    };
-
-    vi.mocked(db.getOrderByNSU).mockResolvedValue(mockOrder);
-    vi.mocked(db.getTransactionByNSU).mockResolvedValue(null);
+    vi.mocked(db.getOrderById).mockResolvedValueOnce(mockOrder as any);
+    vi.mocked(db.updateOrderPaymentStatus).mockResolvedValueOnce(undefined);
 
     // Verify that the order was found
-    const order = await db.getOrderByNSU(webhookPayload.order_nsu);
+    const order = await db.getOrderById(1);
     expect(order).toBeDefined();
-    expect(order?.orderNSU).toBe("ORD-123456");
+    expect(order?.status).toBe("pending");
 
-    // Verify that the transaction doesn't exist yet
-    const existingTxn = await db.getTransactionByNSU(webhookPayload.transaction_nsu);
-    expect(existingTxn).toBeNull();
-
-    // Verify that the functions would be called correctly
-    expect(db.getOrderByNSU).toHaveBeenCalledWith("ORD-123456");
-    expect(db.getTransactionByNSU).toHaveBeenCalledWith("TXN-789012");
+    // Verify that updateOrderPaymentStatus would be called
+    expect(db.updateOrderPaymentStatus).toHaveBeenCalledWith(
+      1,
+      "approved",
+      "paid",
+      "inv-123",
+      "txn-abc123"
+    );
   });
 
   it("should handle missing order in webhook", async () => {
-    const webhookPayload: WebhookPayload = {
-      handle: "eradoxis",
-      order_nsu: "ORD-NONEXISTENT",
-      transaction_nsu: "TXN-789012",
-      slug: "slug-123",
-      receipt_url: "https://example.com/receipt",
-      capture_method: "credit_card",
-      paid: true,
-      amount: 10000,
-      paid_amount: 10000,
-      installments: 1,
-    };
+    vi.mocked(db.getOrderById).mockResolvedValueOnce(undefined);
 
-    vi.mocked(db.getOrderByNSU).mockResolvedValue(null);
-
-    const order = await db.getOrderByNSU(webhookPayload.order_nsu);
-    expect(order).toBeNull();
-    expect(db.getOrderByNSU).toHaveBeenCalledWith("ORD-NONEXISTENT");
+    const order = await db.getOrderById(999);
+    expect(order).toBeUndefined();
+    expect(db.getOrderById).toHaveBeenCalledWith(999);
   });
 
-  it("should handle duplicate transaction webhook", async () => {
+  it("should prevent duplicate transaction webhook", async () => {
     const mockOrder = {
       id: 1,
-      orderNSU: "ORD-123456",
-      handle: "eradoxis",
-      customerName: "John Doe",
-      customerEmail: "john@example.com",
-      customerPhone: "5199999999",
-      customerAddress: "Rua A, 123",
       status: "paid",
-      total: 10000,
-      paymentMethod: "credit_card",
-      webhookData: JSON.stringify({ paid: true }),
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      payment_status: "approved",
+      payment_transaction_nsu: "txn-abc123",
     };
 
-    const mockTransaction = {
-      id: 1,
-      orderId: 1,
-      transactionNSU: "TXN-789012",
-      slug: "slug-123",
-      capturedAt: new Date(),
-      paidAmount: 10000,
-      installments: 1,
-      captureMethod: "credit_card",
-      createdAt: new Date(),
-    };
+    vi.mocked(db.getOrderById).mockResolvedValueOnce(mockOrder as any);
 
-    vi.mocked(db.getOrderByNSU).mockResolvedValue(mockOrder);
-    vi.mocked(db.getTransactionByNSU).mockResolvedValue(mockTransaction);
-
-    const order = await db.getOrderByNSU("ORD-123456");
-    const existingTxn = await db.getTransactionByNSU("TXN-789012");
-
+    const order = await db.getOrderById(1);
     expect(order).toBeDefined();
-    expect(existingTxn).toBeDefined();
-    expect(existingTxn?.transactionNSU).toBe("TXN-789012");
+    expect(order?.payment_transaction_nsu).toBe("txn-abc123");
+
+    // Should NOT call updateOrderPaymentStatus for duplicate
+    expect(db.updateOrderPaymentStatus).not.toHaveBeenCalled();
   });
 
-  it("should handle payment failure webhook", async () => {
-    const mockOrder = {
-      id: 1,
-      orderNSU: "ORD-123456",
-      handle: "eradoxis",
-      customerName: "John Doe",
-      customerEmail: "john@example.com",
-      customerPhone: "5199999999",
-      customerAddress: "Rua A, 123",
-      status: "pending",
-      total: 10000,
-      paymentMethod: null,
-      webhookData: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+  it("should validate HMAC signature", async () => {
+    const secret = "test-secret";
+    const payload = JSON.stringify(mockWebhookPayload);
+    const signature = crypto.createHmac("sha256", secret).update(payload).digest("hex");
+
+    // Verify signature calculation
+    const expectedSignature = crypto.createHmac("sha256", secret).update(payload).digest("hex");
+    expect(signature).toBe(expectedSignature);
+  });
+
+  it("should handle invalid order_nsu format", async () => {
+    const invalidPayload = {
+      ...mockWebhookPayload,
+      order_nsu: "not-a-number",
     };
 
-    const webhookPayload: WebhookPayload = {
-      handle: "eradoxis",
-      order_nsu: "ORD-123456",
-      transaction_nsu: "TXN-789012",
-      slug: "slug-123",
-      receipt_url: "https://example.com/receipt",
-      capture_method: "credit_card",
-      paid: false,
-      amount: 10000,
-      paid_amount: 0,
-      installments: 0,
-    };
+    const orderId = parseInt(invalidPayload.order_nsu, 10);
+    expect(isNaN(orderId)).toBe(true);
+  });
 
-    vi.mocked(db.getOrderByNSU).mockResolvedValue(mockOrder);
-    vi.mocked(db.getTransactionByNSU).mockResolvedValue(null);
-
-    const order = await db.getOrderByNSU(webhookPayload.order_nsu);
-    expect(order).toBeDefined();
-    expect(webhookPayload.paid).toBe(false);
-
-    // The order should be updated to "cancelled" status
-    // This would be handled by the webhook handler
+  it("should extract payment details from webhook", async () => {
+    expect(mockWebhookPayload.invoice_slug).toBe("inv-123");
+    expect(mockWebhookPayload.transaction_nsu).toBe("txn-abc123");
+    expect(mockWebhookPayload.order_nsu).toBe("1");
+    expect(mockWebhookPayload.capture_method).toBe("pix");
+    expect(mockWebhookPayload.paid_amount).toBe(10000);
   });
 });

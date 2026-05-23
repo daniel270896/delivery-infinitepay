@@ -29,6 +29,20 @@
       "when": 1779471884381,
       "tag": "0003_dark_rhodey",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1779510090952,
+      "tag": "0004_fresh_sprite",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1779512129579,
+      "tag": "0005_yielding_scarlet_spider",
+      "breakpoints": true
     }
   ]
 }
