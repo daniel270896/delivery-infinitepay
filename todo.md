@@ -116,3 +116,37 @@
 - [x] Implementar animação de entrada do carrinho
 - [x] Adicionar feedback visual de quantidade atualizada
 - [x] Implementar skeleton loading para produtos
+
+
+## Cardápio Completo
+- [x] Restaurar todos os produtos com imagens
+- [x] Implementar categorias (Smash Burgers, Combos, Bebidas, Sobremesas)
+- [x] Exibir produtos por categoria na Home
+- [x] Adicionar complementos aos produtos (queijo, bacon, etc)
+
+## Carrinho Flutuante
+- [x] Implementar ícone de carrinho flutuante (sticky)
+- [x] Criar drawer/modal do carrinho com animação moderna
+- [x] Exibir itens do carrinho com quantidade e preço
+- [x] Implementar remover item do carrinho
+- [x] Implementar atualizar quantidade
+- [x] Calcular subtotal e total em tempo real
+- [x] Adicionar animação ao abrir/fechar carrinho
+
+## Cupom de Desconto
+- [x] Criar campo de cupom no carrinho
+- [x] Implementar API para validar cupom
+- [x] Aplicar desconto ao total
+- [x] Exibir desconto no carrinho
+
+## Checkout e Pagamento
+- [x] Integrar checkout InfinitePay
+- [x] Exibir comprovante de pagamento após sucesso
+- [x] Salvar dados do pedido no banco
+
+## Acompanhamento de Pedido
+- [x] Criar página de acompanhamento com status do pedido
+- [x] Enviar dados do pedido via WhatsApp para loja
+- [x] Enviar confirmação de pagamento via WhatsApp para cliente
+- [x] Enviar atualizações de status via WhatsApp
+- [x] Exibir timeline de status do pedido
