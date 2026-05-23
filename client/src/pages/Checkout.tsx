@@ -258,7 +258,7 @@ export default function Checkout() {
                       </p>
                     </div>
                     <p className="text-red-500 font-semibold">
-                      R$ {((item.price * item.quantity) / 100).toFixed(2)}
+                      R$ {(item.price * item.quantity).toFixed(2)}
                     </p>
                   </div>
                 ))}
@@ -267,7 +267,7 @@ export default function Checkout() {
               <div className="border-t border-slate-600 pt-4 space-y-3">
                 <div className="flex justify-between">
                   <span>Subtotal:</span>
-                  <span>R$ {(cartTotal / 100).toFixed(2)}</span>
+                  <span>R$ {cartTotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Taxa de Entrega:</span>
@@ -275,7 +275,7 @@ export default function Checkout() {
                 </div>
                 <div className="flex justify-between text-lg font-bold border-t border-slate-600 pt-3 text-red-500">
                   <span>Total:</span>
-                  <span>R$ {(cartTotal / 100).toFixed(2)}</span>
+                  <span>R$ {cartTotal.toFixed(2)}</span>
                 </div>
               </div>
 

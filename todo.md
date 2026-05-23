@@ -173,3 +173,9 @@
 - [x] Testar fluxo completo de email e WhatsApp com credenciais reais (✅ 72 testes passando)
 - [x] Implementar UI para avaliações por produto no frontend (ProductRatings, ProductRatingsList integrados na página OrderConfirmation)
 - [x] Criar testes de integração para notificações (7 testes)
+
+
+## Bugs Encontrados e Corrigidos
+- [x] Preço incorreto no checkout (R$ 0.29 em vez de R$ 28.90) - CORRIGIDO
+- [x] React key props warning no OrderConfirmation - CORRIGIDO
+- [ ] Erro "Product not found" ao criar pedido (produtos não estão no banco de dados) - EM INVESTIGAÇÃO

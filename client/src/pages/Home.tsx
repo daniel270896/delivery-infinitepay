@@ -30,21 +30,21 @@ const SITE_CONFIG = {
 // Produtos por categoria
 const PRODUCTS = {
   'Xis Clássicos': [
-    { id: 1, name: 'Xis Clássico', price: 28.90, description: 'Hamburguém de carne, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
-    { id: 2, name: 'Xis Especial', price: 32.90, description: 'Dois hambúrgueres 150g cada, corações na chapa, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
-    { id: 3, name: 'Strogonoff de Filé', price: 35.90, description: 'Tiras de filé ou frango em cubos, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
+    { id: 30001, name: 'Xis Clássico', price: 28.90, description: 'Hamburguém de carne, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
+    { id: 30002, name: 'Xis Especial', price: 32.90, description: 'Dois hambúrgueres 150g cada, corações na chapa, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
+    { id: 30003, name: 'Strogonoff de Filé', price: 35.90, description: 'Tiras de filé ou frango em cubos, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
   ],
   'Hambúrguer': [
-    { id: 4, name: 'Pão Brioche', price: 24.90, description: 'Hambúrguer artesanal, queijo mozzarela da casa, ketchup, maionese e molho barbecue' },
-    { id: 5, name: 'Pão Brioche Clássico', price: 28.90, description: 'Pão Brioche, hambúrguer artesanal, bacon 60g, cheddar cremoso, maionese da casa, ketchup e molho barbecue' },
+    { id: 30004, name: 'Pão Brioche', price: 24.90, description: 'Hambúrguer artesanal, queijo mozzarela da casa, ketchup, maionese e molho barbecue' },
+    { id: 30005, name: 'Pão Brioche Clássico', price: 28.90, description: 'Pão Brioche, hambúrguer artesanal, bacon 60g, cheddar cremoso, maionese da casa, ketchup e molho barbecue' },
   ],
   'Dogs': [
-    { id: 6, name: 'Pão d\'água 27cm', price: 18.90, description: 'Duas salsichas, maionese batata palha, alface, tomate, queijo mozzarela' },
-    { id: 7, name: 'Pão d\'água 27cm Especial', price: 22.90, description: 'Duas salsichas, maionese batata palha, alface, tomate, queijo mozzarela' },
+    { id: 30006, name: 'Pão d\'água 27cm', price: 18.90, description: 'Duas salsichas, maionese batata palha, alface, tomate, queijo mozzarela' },
+    { id: 30007, name: 'Pão d\'água 27cm Especial', price: 22.90, description: 'Duas salsichas, maionese batata palha, alface, tomate, queijo mozzarela' },
   ],
   'Baurus': [
-    { id: 8, name: 'Pão d\'água (cervejinha)', price: 25.90, description: 'Bife de filé ou frango em cubos, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela' },
-    { id: 9, name: 'Batatas Rústicas Premium', price: 18.90, description: 'Porção grande com sal' },
+    { id: 30008, name: 'Pão d\'água (cervejinha)', price: 25.90, description: 'Bife de filé ou frango em cubos, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela' },
+    { id: 30009, name: 'Batatas Rústicas Premium', price: 18.90, description: 'Porção grande com sal' },
   ],
 };
 

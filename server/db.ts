@@ -99,7 +99,7 @@ export async function getProducts() {
 export async function getProductById(id: number) {
   const db = await getDb();
   if (!db) return undefined;
-  const result = await db.select().from(products).where(eq(products.id, id)).limit(1);
+  const result = await db.select().from(products).where(and(eq(products.id, id), eq(products.active, 1))).limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
 
