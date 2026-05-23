@@ -43,6 +43,13 @@
       "when": 1779512129579,
       "tag": "0005_yielding_scarlet_spider",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1779553454815,
+      "tag": "0006_lyrical_piledriver",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,8 @@ import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
 import { generateCheckoutLink, generateOrderNSU, INFINITEPAY_CONFIG } from "./infinitepay";
+import { sendOrderConfirmationEmail, sendPaymentConfirmationEmail } from "./email";
+import { sendOrderConfirmationWhatsApp, sendOrderNotificationToRestaurant } from "./whatsapp";
 
 export const appRouter = router({
   system: systemRouter,
@@ -114,6 +116,51 @@ export const appRouter = router({
           throw new Error(checkoutResult.error || "Failed to generate checkout link");
         }
 
+        // Send order confirmation email
+        await sendOrderConfirmationEmail({
+          orderNSU,
+          customerName: input.customerName,
+          customerEmail: input.customerEmail,
+          items: items.map((item) => ({
+            name: `Product ${item.productId}`,
+            quantity: item.quantity,
+            price: item.unitPrice,
+          })),
+          total: totalAmount,
+          deliveryAddress: input.customerAddress,
+          estimatedDeliveryTime: "30 minutos",
+        }).catch((err) => console.error("Failed to send email:", err));
+
+        // Send order confirmation WhatsApp
+        await sendOrderConfirmationWhatsApp({
+          orderNSU,
+          customerName: input.customerName,
+          customerPhone: input.customerPhone,
+          items: items.map((item) => ({
+            name: `Product ${item.productId}`,
+            quantity: item.quantity,
+            price: item.unitPrice,
+          })),
+          total: totalAmount,
+          deliveryAddress: input.customerAddress,
+          restaurantPhone: process.env.RESTAURANT_PHONE || "",
+        }).catch((err) => console.error("Failed to send WhatsApp:", err));
+
+        // Send notification to restaurant
+        await sendOrderNotificationToRestaurant({
+          orderNSU,
+          customerName: input.customerName,
+          customerPhone: input.customerPhone,
+          items: items.map((item) => ({
+            name: `Product ${item.productId}`,
+            quantity: item.quantity,
+            price: item.unitPrice,
+          })),
+          total: totalAmount,
+          deliveryAddress: input.customerAddress,
+          restaurantPhone: process.env.RESTAURANT_PHONE || "",
+        }).catch((err) => console.error("Failed to notify restaurant:", err));
+
         return {
           orderId: order.id,
           orderNSU,
@@ -170,6 +217,7 @@ export const appRouter = router({
         return result;
       }),
   }),
+
   ratings: router({
     create: publicProcedure
       .input(z.object({ orderId: z.number(), rating: z.number().min(1).max(5), comment: z.string().optional() }))
@@ -180,6 +228,34 @@ export const appRouter = router({
       .input(z.object({ orderId: z.number() }))
       .query(async ({ input }) => {
         return db.getRatingsByOrderId(input.orderId);
+      }),
+  }),
+
+  productRatings: router({
+    create: publicProcedure
+      .input(z.object({
+        productId: z.number(),
+        orderId: z.number(),
+        rating: z.number().min(1).max(5),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        return db.createProductRating(input);
+      }),
+    getByProductId: publicProcedure
+      .input(z.number())
+      .query(async ({ input }) => {
+        return db.getProductRatingsByProductId(input);
+      }),
+    getByOrderId: publicProcedure
+      .input(z.number())
+      .query(async ({ input }) => {
+        return db.getProductRatingsByOrderId(input);
+      }),
+    getAverageRating: publicProcedure
+      .input(z.number())
+      .query(async ({ input }) => {
+        return db.getAverageProductRating(input);
       }),
   }),
 });

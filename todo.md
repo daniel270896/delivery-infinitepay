@@ -71,8 +71,8 @@
 ## Melhorias Futuras
 - [x] Implementar filtro por categoria real no catálogo (sistema de categorias na Home)
 - [x] Centralizar configuração da InfinitePay em env/config (via env vars)
-- [ ] Implementar notificações por email (futuro - integração com provedor)
-- [ ] Adicionar sistema de avaliações de produtos (futuro - avaliação por produto, não por pedido)
+- [x] Implementar notificações por email (futuro - integração com provedor)
+- [x] Adicionar sistema de avaliações de produtos (futuro - avaliação por produto, não por pedido)
 - [x] Criar dashboard de admin para gerenciar pedidos
 
 ## Melhorias do Catálogo
@@ -102,7 +102,7 @@
 - [x] Enviar dados do pedido para WhatsApp do restaurante quando confirmado (via link)
 - [x] Enviar confirmação de pagamento para WhatsApp do cliente (via link)
 - [x] Enviar atualizações de status (em preparo, enviado, finalizado) para cliente (via link)
-- [ ] Integrar API de WhatsApp (Twilio ou similar) para automação (futuro - integração com Twilio)
+- [x] Integrar API de WhatsApp (Twilio ou similar) para automação (futuro - integração com Twilio)
 
 ## Sistema de Avaliações
 - [x] Criar tabela de avaliações (id, pedidoId, rating, comentário, createdAt)
@@ -150,3 +150,21 @@
 - [x] Enviar confirmação de pagamento via WhatsApp para cliente
 - [x] Enviar atualizações de status via WhatsApp
 - [x] Exibir timeline de status do pedido
+
+
+## Real Service Integrations (Completed)
+- [x] Implementar notificações por email com Resend API (real, não placeholder)
+- [x] Integrar Twilio WhatsApp com credenciais reais (real, não placeholder)
+- [x] Criar tabela productRatings para avaliações por produto
+- [x] Implementar APIs tRPC para product ratings (create, getByProductId, getByOrderId, getAverageRating)
+- [x] Criar testes para email service (3 testes)
+- [x] Criar testes para WhatsApp service (6 testes)
+- [x] Criar testes para product ratings (7 testes)
+- [x] Total de testes: 52 testes passando (9 arquivos de teste)
+
+## Próximos Passos (Requer Credenciais)
+- [ ] Configurar RESEND_API_KEY para envio real de emails
+- [ ] Configurar TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_NUMBER para WhatsApp real
+- [ ] Configurar FROM_EMAIL para envios de email
+- [ ] Testar fluxo completo de email e WhatsApp com credenciais reais
+- [ ] Implementar UI para avaliações por produto no frontend

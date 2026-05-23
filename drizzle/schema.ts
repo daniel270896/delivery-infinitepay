@@ -120,7 +120,7 @@ export const productAddOns = mysqlTable("productAddOns", {
 export type ProductAddOn = typeof productAddOns.$inferSelect;
 export type InsertProductAddOn = typeof productAddOns.$inferInsert;
 
-// Ratings
+// Ratings (order-based)
 export const ratings = mysqlTable("ratings", {
   id: int("id").autoincrement().primaryKey(),
   orderId: int("orderId").notNull().references(() => orders.id),
@@ -131,3 +131,16 @@ export const ratings = mysqlTable("ratings", {
 
 export type Rating = typeof ratings.$inferSelect;
 export type InsertRating = typeof ratings.$inferInsert;
+
+// Product Ratings (product-based reviews)
+export const productRatings = mysqlTable("productRatings", {
+  id: int("id").autoincrement().primaryKey(),
+  productId: int("productId").notNull().references(() => products.id),
+  orderId: int("orderId").notNull().references(() => orders.id),
+  rating: int("rating").notNull(), // 1-5
+  comment: text("comment"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ProductRating = typeof productRatings.$inferSelect;
+export type InsertProductRating = typeof productRatings.$inferInsert;
