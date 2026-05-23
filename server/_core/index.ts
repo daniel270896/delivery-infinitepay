@@ -10,6 +10,7 @@ import { registerCheckoutRoutes } from "../checkout";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { initializeWhatsApp } from "../whatsapp-baileys";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -40,6 +41,14 @@ async function startServer() {
   registerOAuthRoutes(app);
   registerCheckoutRoutes(app);
   registerWebhookRoutes(app);
+  
+  // Initialize WhatsApp connection (Baileys)
+  try {
+    await initializeWhatsApp();
+    console.log('[WHATSAPP] Baileys initialization started');
+  } catch (error) {
+    console.error('[WHATSAPP] Failed to initialize Baileys:', error);
+  }
   // tRPC API
   app.use(
     "/api/trpc",

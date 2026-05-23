@@ -7,6 +7,7 @@ import * as db from "./db";
 import { generateCheckoutLink, generateOrderNSU, INFINITEPAY_CONFIG } from "./infinitepay";
 import { sendOrderConfirmationEmail, sendPaymentConfirmationEmail } from "./email";
 import { sendOrderConfirmationWhatsApp, sendOrderNotificationToRestaurant } from "./whatsapp";
+import { sendOrderNotification, sendOrderStatusUpdate, isWhatsAppConnected } from "./whatsapp-baileys";
 
 export const appRouter = router({
   system: systemRouter,

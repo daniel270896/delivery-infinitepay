@@ -166,6 +166,9 @@
 - [x] Configurar RESEND_API_KEY para envio real de emails (✅ Configurado)
 - [x] Configurar FROM_EMAIL para envios de email (✅ noreply@eradoxis.com)
 - [ ] Verificar domínio eradoxis.com no Resend (https://resend.com/domains)
-- [ ] Configurar TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_NUMBER para WhatsApp real
+- [x] Configurar Baileys (WhatsApp Web) para notificacoes automaticas (Integrado)
+- [x] Configurar Twilio WhatsApp API (Account SID + Auth Token + Number) (✅ Configurado)
+- [x] Integrar Twilio WhatsApp com tRPC procedures
+- [x] Criar testes para Twilio WhatsApp (4 testes)
 - [ ] Testar fluxo completo de email e WhatsApp com credenciais reais
 - [x] Implementar UI para avaliações por produto no frontend (ProductRatings, ProductRatingsList integrados na página OrderConfirmation)
