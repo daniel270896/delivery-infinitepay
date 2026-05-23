@@ -4,8 +4,8 @@ import { ENV } from './_core/env';
 
 const env = ENV;
 
-const client = env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN 
-  ? twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN)
+const client = env.twilioAccountSid && env.twilioAuthToken 
+  ? twilio(env.twilioAccountSid, env.twilioAuthToken)
   : null;
 
 export interface WhatsAppMessage {
@@ -23,13 +23,13 @@ export async function sendWhatsAppMessage(message: WhatsAppMessage): Promise<str
       return 'skipped';
     }
 
-    if (!env.TWILIO_WHATSAPP_NUMBER) {
+    if (!env.twilioWhatsappNumber) {
       console.warn('TWILIO_WHATSAPP_NUMBER not configured, skipping WhatsApp message');
       return 'skipped';
     }
 
     const result = await client!.messages.create({
-      from: `whatsapp:${env.TWILIO_WHATSAPP_NUMBER}`,
+      from: `whatsapp:${env.twilioWhatsappNumber}`,
       to: `whatsapp:${message.to}`,
       body: message.body,
     });
@@ -51,6 +51,10 @@ export async function notifyOrderViaWhatsApp(
   customerName: string,
   items: string[]
 ): Promise<void> {
+  if (!env.twilioWhatsappNumber) {
+    console.warn('Twilio WhatsApp not configured');
+    return;
+  }
   const itemsList = items.join('\n• ');
   const message = `🍕 *Novo Pedido!*\n\n*ID:* ${orderId}\n*Cliente:* ${customerName}\n\n*Itens:*\n• ${itemsList}`;
 
@@ -68,6 +72,10 @@ export async function notifyDeliveryConfirmationViaWhatsApp(
   orderId: string,
   estimatedTime: number
 ): Promise<void> {
+  if (!env.twilioWhatsappNumber) {
+    console.warn('Twilio WhatsApp not configured');
+    return;
+  }
   const message = `✅ *Seu pedido foi confirmado!*\n\n*ID do Pedido:* ${orderId}\n*Tempo estimado:* ${estimatedTime} minutos\n\nObrigado por sua compra! 🙏`;
 
   await sendWhatsAppMessage({

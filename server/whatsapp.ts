@@ -61,7 +61,8 @@ async function sendWhatsAppMessage(payload: WhatsAppMessage) {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(`Twilio API error: ${error.message}`);
+      console.error(`[WHATSAPP] Twilio API error: ${error.message}`);
+      return { success: false, error: `Twilio API error: ${error.message}` };
     }
 
     const data = await response.json();

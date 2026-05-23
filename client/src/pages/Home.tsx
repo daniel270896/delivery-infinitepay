@@ -259,8 +259,8 @@ export default function Home() {
           {/* Abas de categorias */}
           <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
             <TabsList className="grid grid-cols-2 md:grid-cols-4 mb-12 w-full">
-              {Object.keys(PRODUCTS).map((category) => (
-                <TabsTrigger key={category} value={category} className="text-sm md:text-base">
+              {Object.keys(PRODUCTS).map((category, index) => (
+                <TabsTrigger key={`category-${index}`} value={category} className="text-sm md:text-base">
                   {category}
                 </TabsTrigger>
               ))}
