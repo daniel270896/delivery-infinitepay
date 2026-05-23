@@ -61,6 +61,13 @@
 - [x] Testar webhook em ambiente integrado
 - [x] Buscar dados reais do pedido na página de confirmação via backend
 
+## Integração com Site Original
+- [x] Analisar código fonte do site original
+- [x] Replicar design visual (cores, gradientes, layout)
+- [x] Integrar dados de produtos e configurações
+- [x] Adicionar seção de Testimonials/Depoimentos
+- [x] Sincronizar todas as funcionalidades
+
 ## Melhorias Futuras
 - [x] Implementar filtro por categoria real no catálogo (sistema de categorias na Home)
 - [x] Centralizar configuração da InfinitePay em env/config (via env vars)

@@ -22,6 +22,19 @@ const SITE_CONFIG = {
     gradientPrice: "linear-gradient(135deg, rgba(93,64,55,0.95) 0%, rgba(62,39,35,1) 100%)",
     gradientTrust: "linear-gradient(135deg, rgba(211,47,47,0.9) 0%, rgba(93,64,55,1) 100%)",
   },
+  testimonials: [
+    "O smash burger é simplesmente o melhor da cidade! Carne suculenta, pão macio e cheddar derretido na medida certa. — Carlos M.",
+    "Peço delivery toda semana. Chega quentinho, embalagem impecável e nunca passam de 25 minutos. Serviço sensacional! — Fernanda L.",
+    "O milkshake de ovomaltine tem uma cremosidade surreal. Meus filhos adoram e eu sou viciado nas batatas rústicas com bacon. — Ricardo S.",
+  ],
+  features: [
+    "Delivery em até 30 minutos",
+    "Ingredientes frescos todos os dias",
+    "Ambiente climatizado e acolhedor",
+    "Drive-thru rápido e eficiente",
+    "Carne 100% bovina selecionada",
+    "Wi-Fi gratuito e espaço kids",
+  ],
   showcase: [
     {
       name: "Batatas Rústicas Premium",
@@ -346,6 +359,31 @@ export default function Home() {
                 Entregamos em toda a região de Cavalhada e arredores.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="w-full bg-slate-900 py-24 px-6">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-5xl font-bold mb-16 text-center">Quem Ama</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {SITE_CONFIG.testimonials.map((testimonial, idx) => (
+              <div
+                key={idx}
+                className="p-6 rounded-lg border-2 border-gray-700 hover:border-yellow-500 transition-colors"
+                style={{
+                  background: "rgba(0,0,0,0.3)",
+                }}
+              >
+                <div className="flex gap-1 mb-4">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} className="w-5 h-5 fill-yellow-500 text-yellow-500" />
+                  ))}
+                </div>
+                <p className="text-gray-300 italic">\"{testimonial}\"</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
