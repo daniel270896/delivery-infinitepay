@@ -233,10 +233,7 @@ export default function Home() {
 
           <div className="flex items-center justify-center gap-8 flex-wrap">
             {PAYMENT_METHODS.map((method) => (
-              <div
-                key={method.name}
-                className="text-4xl"
-              >
+              <div key={method.name} className="text-4xl">
                 {method.icon}
               </div>
             ))}
