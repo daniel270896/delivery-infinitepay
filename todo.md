@@ -71,8 +71,8 @@
 ## Melhorias Futuras
 - [x] Implementar filtro por categoria real no catálogo (sistema de categorias na Home)
 - [x] Centralizar configuração da InfinitePay em env/config (via env vars)
-- [ ] Implementar notificações por email (futuro)
-- [ ] Adicionar sistema de avaliações de produtos (futuro)
+- [ ] Implementar notificações por email (futuro - integração com provedor)
+- [ ] Adicionar sistema de avaliações de produtos (futuro - avaliação por produto, não por pedido)
 - [x] Criar dashboard de admin para gerenciar pedidos
 
 ## Melhorias do Catálogo
@@ -102,7 +102,7 @@
 - [x] Enviar dados do pedido para WhatsApp do restaurante quando confirmado (via link)
 - [x] Enviar confirmação de pagamento para WhatsApp do cliente (via link)
 - [x] Enviar atualizações de status (em preparo, enviado, finalizado) para cliente (via link)
-- [ ] Integrar API de WhatsApp (Twilio ou similar) para automação (futuro)
+- [ ] Integrar API de WhatsApp (Twilio ou similar) para automação (futuro - integração com Twilio)
 
 ## Sistema de Avaliações
 - [x] Criar tabela de avaliações (id, pedidoId, rating, comentário, createdAt)
