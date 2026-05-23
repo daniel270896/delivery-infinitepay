@@ -6,6 +6,8 @@ import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
+import { ProductRatings } from "@/components/ProductRatings";
+import { ProductRatingsList } from "@/components/ProductRatingsList";
 
 interface OrderData {
   id: number;
@@ -202,7 +204,27 @@ export default function OrderConfirmation() {
           </div>
         </Card>
 
-        {/* Rating Section */}
+        {/* Product Ratings Section */}
+        {order.items && order.items.length > 0 && (
+          <Card className="bg-slate-700/50 border-slate-600 p-6 mb-6">
+            <h3 className="font-semibold mb-4 flex items-center gap-2">
+              <Star className="w-5 h-5 text-yellow-500" />
+              Avalie os Produtos
+            </h3>
+            <div className="space-y-6">
+              {order.items.map((item) => (
+                <ProductRatings
+                  key={item.id}
+                  productId={item.productId}
+                  orderId={order.id}
+                  productName={`Produto #${item.productId}`}
+                />
+              ))}
+            </div>
+          </Card>
+        )}
+
+        {/* Order Rating Section */}
         {existingRating ? (
           <Card className="bg-slate-700/50 border-slate-600 p-6 mb-6">
             <h3 className="font-semibold mb-4 flex items-center gap-2">

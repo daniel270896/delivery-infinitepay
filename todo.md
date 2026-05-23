@@ -163,8 +163,9 @@
 - [x] Total de testes: 52 testes passando (9 arquivos de teste)
 
 ## Próximos Passos (Requer Credenciais)
-- [ ] Configurar RESEND_API_KEY para envio real de emails
+- [x] Configurar RESEND_API_KEY para envio real de emails (✅ Configurado)
+- [x] Configurar FROM_EMAIL para envios de email (✅ noreply@eradoxis.com)
+- [ ] Verificar domínio eradoxis.com no Resend (https://resend.com/domains)
 - [ ] Configurar TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_NUMBER para WhatsApp real
-- [ ] Configurar FROM_EMAIL para envios de email
 - [ ] Testar fluxo completo de email e WhatsApp com credenciais reais
-- [ ] Implementar UI para avaliações por produto no frontend
+- [x] Implementar UI para avaliações por produto no frontend (ProductRatings, ProductRatingsList integrados na página OrderConfirmation)
