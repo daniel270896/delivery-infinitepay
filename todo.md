@@ -176,6 +176,7 @@
 
 
 ## Bugs Encontrados e Corrigidos
-- [x] Preço incorreto no checkout (R$ 0.29 em vez de R$ 28.90) - CORRIGIDO
-- [x] React key props warning no OrderConfirmation - CORRIGIDO
-- [ ] Erro "Product not found" ao criar pedido (produtos não estão no banco de dados) - EM INVESTIGAÇÃO
+- [x] Preço incorreto no checkout (R$ 0.29 em vez de R$ 28.90) - CORRIGIDO (removida divisão dupla por 100)
+- [x] React key props warning no OrderConfirmation - CORRIGIDO (adicionadas key props em map functions)
+- [x] Erro "Product not found" ao criar pedido - CORRIGIDO (atualizado IDs de produtos em Home.tsx de 1-9 para 30001-30009)
+- [x] Pedido criado com sucesso (Order 360001) - TESTADO E VALIDADO
