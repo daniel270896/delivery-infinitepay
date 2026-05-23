@@ -282,9 +282,9 @@ export default function Checkout() {
               <div className="mt-6 p-4 bg-slate-600/50 rounded text-sm text-slate-300">
                 <p className="font-semibold mb-2">Formas de Pagamento:</p>
                 <ul className="space-y-1 text-xs">
-                  <li>✓ Cartão de Crédito</li>
-                  <li>✓ Cartão de Débito</li>
-                  <li>✓ PIX</li>
+                  <li key="credit">✓ Cartão de Crédito</li>
+                  <li key="debit">✓ Cartão de Débito</li>
+                  <li key="pix">✓ PIX</li>
                 </ul>
               </div>
             </Card>
