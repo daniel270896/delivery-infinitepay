@@ -42,15 +42,15 @@ export default function Checkout() {
 
   // Load cart from localStorage
   useEffect(() => {
-    const savedCart = localStorage.getItem("delivery-cart");
+    const savedCart = localStorage.getItem("cart");
     if (savedCart) {
       const parsedCart = JSON.parse(savedCart);
       setCart(parsedCart);
       if (parsedCart.length === 0) {
-        navigate("/catalog");
+        navigate("/");
       }
     } else {
-      navigate("/catalog");
+      navigate("/");
     }
   }, [navigate]);
 
@@ -109,7 +109,7 @@ export default function Checkout() {
       });
 
       // Clear cart
-      localStorage.removeItem("delivery-cart");
+      localStorage.removeItem("cart");
 
       // Redirect to checkout URL
       if (result.checkoutUrl) {

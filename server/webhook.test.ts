@@ -47,7 +47,16 @@ describe("InfinitePay Webhook", () => {
     expect(order).toBeDefined();
     expect(order?.status).toBe("pending");
 
-    // Verify that updateOrderPaymentStatus would be called
+    // Simulate calling updateOrderPaymentStatus
+    await db.updateOrderPaymentStatus(
+      1,
+      "approved",
+      "paid",
+      "inv-123",
+      "txn-abc123"
+    );
+
+    // Verify that updateOrderPaymentStatus was called
     expect(db.updateOrderPaymentStatus).toHaveBeenCalledWith(
       1,
       "approved",

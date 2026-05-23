@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { ShoppingCart, MapPin, Phone } from 'lucide-react';
+import { ShoppingCart, MapPin, Phone, Lock, Truck, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
+import { useAnimations } from '@/hooks/useAnimations';
 
 // Configuração do site
 const SITE_CONFIG = {
@@ -28,36 +29,30 @@ const SITE_CONFIG = {
 
 // Produtos por categoria
 const PRODUCTS = {
-  'Smash Burgers': [
-    { id: 1, name: 'Smash Burger Clássico', price: 28.90, description: 'Pão, carne, queijo, alface, tomate' },
-    { id: 2, name: 'Smash Bacon', price: 32.90, description: 'Pão, carne, bacon, queijo, alface' },
-    { id: 3, name: 'Smash Duplo', price: 38.90, description: 'Pão, 2 carnes, queijo, alface, tomate' },
+  'Xis Clássicos': [
+    { id: 1, name: 'Xis Clássico', price: 28.90, description: 'Hamburguém de carne, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
+    { id: 2, name: 'Xis Especial', price: 32.90, description: 'Dois hambúrgueres 150g cada, corações na chapa, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
+    { id: 3, name: 'Strogonoff de Filé', price: 35.90, description: 'Tiras de filé ou frango em cubos, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
   ],
-  'Combos': [
-    { id: 4, name: 'Combo Família', price: 89.90, description: '4 smash burgers + batatas + refrigerante' },
-    { id: 5, name: 'Combo Duplo', price: 59.90, description: '2 smash burgers + batatas + refrigerante' },
+  'Hambúrguer': [
+    { id: 4, name: 'Pão Brioche', price: 24.90, description: 'Hambúrguer artesanal, queijo mozzarela da casa, ketchup, maionese e molho barbecue' },
+    { id: 5, name: 'Pão Brioche Clássico', price: 28.90, description: 'Pão Brioche, hambúrguer artesanal, bacon 60g, cheddar cremoso, maionese da casa, ketchup e molho barbecue' },
   ],
-  'Bebidas': [
-    { id: 6, name: 'Refrigerante 2L', price: 12.90, description: 'Coca, Guaraná ou Fanta' },
-    { id: 7, name: 'Milkshake', price: 15.90, description: 'Chocolate, Morango ou Baunilha' },
+  'Dogs': [
+    { id: 6, name: 'Pão d\'água 27cm', price: 18.90, description: 'Duas salsichas, maionese batata palha, alface, tomate, queijo mozzarela' },
+    { id: 7, name: 'Pão d\'água 27cm Especial', price: 22.90, description: 'Duas salsichas, maionese batata palha, alface, tomate, queijo mozzarela' },
   ],
-  'Sobremesas': [
-    { id: 8, name: 'Batatas Fritas', price: 18.90, description: 'Porção grande com sal' },
-    { id: 9, name: 'Onion Rings', price: 22.90, description: 'Cebola empanada crocante' },
+  'Baurus': [
+    { id: 8, name: 'Pão d\'água (cervejinha)', price: 25.90, description: 'Bife de filé ou frango em cubos, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela' },
+    { id: 9, name: 'Batatas Rústicas Premium', price: 18.90, description: 'Porção grande com sal' },
   ],
 };
 
-const FEATURES = [
-  { icon: '⚡', title: 'Rápido', description: 'Entrega em 30 minutos' },
-  { icon: '🥬', title: 'Fresco', description: 'Ingredientes frescos diariamente' },
-  { icon: '🚗', title: 'Drive-thru', description: 'Retire sem sair do carro' },
-  { icon: '📶', title: 'Wi-Fi Grátis', description: 'Conecte-se enquanto espera' },
-];
-
-const TESTIMONIALS = [
-  { quote: 'Melhor smash burger que já comi! Recomendo muito.', author: 'João Silva' },
-  { quote: 'Entrega rápida e comida deliciosa. Voltarei com certeza!', author: 'Maria Santos' },
-  { quote: 'Qualidade e sabor incomparável. Parabéns ao Era do Xis!', author: 'Pedro Costa' },
+const PAYMENT_METHODS = [
+  { name: 'VISA', icon: '💳' },
+  { name: 'Mastercard', icon: '💳' },
+  { name: 'ELO', icon: '💳' },
+  { name: 'American Express', icon: '💳' },
 ];
 
 interface CartItem {
@@ -68,6 +63,9 @@ interface CartItem {
 }
 
 export default function Home() {
+  // Inicializar animações GSAP
+  useAnimations();
+
   const [cart, setCart] = useState<CartItem[]>(() => {
     const saved = localStorage.getItem('cart');
     return saved ? JSON.parse(saved) : [];
@@ -75,7 +73,7 @@ export default function Home() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [coupon, setCoupon] = useState('');
   const [discount, setDiscount] = useState(0);
-  const [selectedCategory, setSelectedCategory] = useState('Smash Burgers');
+  const [selectedCategory, setSelectedCategory] = useState('Xis Clássicos');
 
   // Salvar carrinho no localStorage
   useEffect(() => {
@@ -138,177 +136,168 @@ export default function Home() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}>
-      {/* HERO SECTION */}
+      {/* HERO SECTION - Exatamente como no vídeo */}
       <section
-        className="hero-section relative min-h-[85vh] flex items-center justify-center text-center overflow-hidden"
+        className="hero-section relative min-h-screen flex items-center justify-center text-center overflow-hidden"
         style={{
           backgroundImage: 'url(https://storage.googleapis.com/cdn-jim-app-assets-production/bg-images/daniel-gomes-145/f73fa5321b1f.jpg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       >
-        {/* Overlay com gradiente */}
+        {/* Overlay escuro semi-transparente */}
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(135deg, rgba(211,47,47,0.95) 0%, rgba(93,64,55,1) 100%)`,
+            background: 'rgba(0, 0, 0, 0.4)',
           }}
         />
 
-        {/* Conteúdo */}
+        {/* Conteúdo do Hero */}
         <div className="hero-content relative z-10 max-w-2xl px-4">
+          {/* Badge com ícone */}
           <div
-            className="badge inline-block mb-5 px-4 py-1.5 rounded-full text-sm font-semibold border"
+            className="badge inline-block mb-6 px-4 py-2 rounded-full text-sm font-semibold"
             style={{
-              background: 'rgba(255, 255, 255, 0.15)',
-              borderColor: 'rgba(255, 255, 255, 0.2)',
+              background: 'rgba(76, 175, 80, 0.8)',
               color: SITE_CONFIG.colors.textLight,
             }}
           >
             🔥 Especialidade da Casa
           </div>
 
+          {/* Subtítulo */}
+          <p
+            className="text-lg mb-3 font-light"
+            style={{ color: SITE_CONFIG.colors.textLight }}
+          >
+            Burger artesanal & rápido
+          </p>
+
+          {/* Título principal */}
           <h1
-            className="text-6xl font-black mb-3"
+            className="text-7xl font-black mb-6"
             style={{ color: SITE_CONFIG.colors.textLight }}
           >
             {SITE_CONFIG.name}
           </h1>
 
+          {/* Descrição */}
           <p
-            className="text-2xl font-bold mb-5"
-            style={{ color: SITE_CONFIG.colors.accent }}
-          >
-            {SITE_CONFIG.tagline}
-          </p>
-
-          <p
-            className="text-lg mb-8 max-w-xl mx-auto"
+            className="text-lg mb-8 max-w-xl mx-auto leading-relaxed"
             style={{ color: SITE_CONFIG.colors.textLight }}
           >
             {SITE_CONFIG.description}
           </p>
 
+          {/* Entrega */}
           <p
-            className="text-base mb-8"
+            className="text-base mb-8 font-semibold"
             style={{ color: SITE_CONFIG.colors.accent }}
           >
             ⏱️ {SITE_CONFIG.delivery}
           </p>
 
+          {/* Botão CTA */}
           <Button
             onClick={() => {
               const element = document.getElementById('cardapio');
               element?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="px-8 py-3 text-lg font-bold rounded-full uppercase"
+            className="px-10 py-4 text-lg font-bold rounded-full uppercase transition-all hover:scale-105 active:scale-95"
             style={{
               backgroundColor: SITE_CONFIG.colors.primary,
               color: SITE_CONFIG.colors.textLight,
             }}
           >
-            Fazer Pedido
+            Pedir Delivery
           </Button>
         </div>
       </section>
 
-      {/* FEATURES SECTION */}
+      {/* PAGAMENTO SEGURO SECTION */}
       <section
-        className="py-20 px-4"
+        className="py-16 px-4"
         style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}
       >
         <div className="max-w-6xl mx-auto">
-          <h2
-            className="text-4xl font-bold text-center mb-12"
-            style={{ color: SITE_CONFIG.colors.textLight }}
-          >
-            Por que escolher a gente?
-          </h2>
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <Lock size={24} style={{ color: SITE_CONFIG.colors.primary }} />
+            <h2
+              className="text-2xl font-bold uppercase tracking-widest"
+              style={{ color: SITE_CONFIG.colors.textLight }}
+            >
+              Pagamento Seguro
+            </h2>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {FEATURES.map((feature, idx) => (
+          <div className="flex items-center justify-center gap-8 flex-wrap">
+            {PAYMENT_METHODS.map((method) => (
               <div
-                key={idx}
-                className="p-6 rounded-lg text-center border transition-all hover:border-red-500"
-                style={{
-                  backgroundColor: SITE_CONFIG.colors.cardBg,
-                  borderColor: '#3d3d3d',
-                }}
+                key={method.name}
+                className="text-4xl"
               >
-                <div className="text-4xl mb-3">{feature.icon}</div>
-                <h3
-                  className="text-xl font-bold mb-2"
-                  style={{ color: SITE_CONFIG.colors.textLight }}
-                >
-                  {feature.title}
-                </h3>
-                <p style={{ color: SITE_CONFIG.colors.textMuted }}>
-                  {feature.description}
-                </p>
+                {method.icon}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CARDÁPIO SECTION */}
+      {/* CATÁLOGO SECTION */}
       <section
         id="cardapio"
         className="py-20 px-4"
         style={{ backgroundColor: '#1a1a1a' }}
       >
         <div className="max-w-6xl mx-auto">
+          {/* Título em vermelho */}
           <h2
-            className="text-4xl font-bold text-center mb-4"
-            style={{ color: SITE_CONFIG.colors.textLight }}
-          >
-            Nosso Cardápio
-          </h2>
-          <p
-            className="text-center mb-12 uppercase tracking-widest font-bold"
+            className="text-4xl font-bold mb-12 uppercase tracking-widest"
             style={{ color: SITE_CONFIG.colors.primary }}
           >
-            Escolha sua categoria
-          </p>
+            Catálogo
+          </h2>
 
           {/* Abas de categorias */}
           <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-            <TabsList className="grid grid-cols-4 mb-8 w-full">
+            <TabsList className="grid grid-cols-2 md:grid-cols-4 mb-12 w-full">
               {Object.keys(PRODUCTS).map((category) => (
-                <TabsTrigger key={category} value={category}>
+                <TabsTrigger key={category} value={category} className="text-sm md:text-base">
                   {category}
                 </TabsTrigger>
               ))}
             </TabsList>
 
-            {/* Produtos por categoria */}
+            {/* Produtos em grid 2 colunas */}
             {Object.entries(PRODUCTS).map(([category, products]) => (
               <TabsContent key={category} value={category}>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-2 gap-6">
                   {products.map((product: any) => (
                     <div
                       key={product.id}
-                      className="rounded-2xl overflow-hidden flex flex-col transition-transform hover:-translate-y-1"
+                      data-product-card
+                      className="rounded-2xl overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1"
                       style={{ backgroundColor: SITE_CONFIG.colors.cardBg }}
                     >
                       {/* Imagem do produto */}
                       <div
-                        className="w-full h-48 flex items-center justify-center text-5xl"
+                        className="w-full h-40 md:h-48 flex items-center justify-center text-5xl md:text-6xl"
                         style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}
                       >
                         🍔
                       </div>
 
                       {/* Informações */}
-                      <div className="p-5 flex flex-col flex-grow">
+                      <div className="p-4 md:p-5 flex flex-col flex-grow">
                         <h3
-                          className="text-xl font-bold mb-2"
+                          className="text-base md:text-lg font-bold mb-2"
                           style={{ color: SITE_CONFIG.colors.textLight }}
                         >
                           {product.name}
                         </h3>
                         <p
-                          className="text-sm mb-4 flex-grow"
+                          className="text-xs md:text-sm mb-4 flex-grow line-clamp-2"
                           style={{ color: SITE_CONFIG.colors.textMuted }}
                         >
                           {product.description}
@@ -317,14 +306,14 @@ export default function Home() {
                         {/* Preço e botão */}
                         <div className="flex justify-between items-center">
                           <span
-                            className="text-2xl font-bold"
+                            className="text-lg md:text-2xl font-bold"
                             style={{ color: SITE_CONFIG.colors.accent }}
                           >
                             R$ {product.price.toFixed(2)}
                           </span>
                           <button
                             onClick={() => addToCart(product)}
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold transition-colors hover:opacity-80"
+                            className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold transition-all hover:scale-110 active:scale-95"
                             style={{ backgroundColor: SITE_CONFIG.colors.primary }}
                           >
                             +
@@ -337,47 +326,6 @@ export default function Home() {
               </TabsContent>
             ))}
           </Tabs>
-        </div>
-      </section>
-
-      {/* TESTIMONIALS SECTION */}
-      <section
-        className="py-20 px-4"
-        style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}
-      >
-        <div className="max-w-6xl mx-auto">
-          <h2
-            className="text-4xl font-bold text-center mb-12"
-            style={{ color: SITE_CONFIG.colors.textLight }}
-          >
-            O que nossos clientes dizem
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((testimonial, idx) => (
-              <div
-                key={idx}
-                className="p-6 rounded-lg border-l-4"
-                style={{
-                  backgroundColor: SITE_CONFIG.colors.cardBg,
-                  borderLeftColor: SITE_CONFIG.colors.primary,
-                }}
-              >
-                <p
-                  className="italic mb-4"
-                  style={{ color: SITE_CONFIG.colors.textLight }}
-                >
-                  "{testimonial.quote}"
-                </p>
-                <p
-                  className="font-bold"
-                  style={{ color: SITE_CONFIG.colors.accent }}
-                >
-                  - {testimonial.author}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -415,17 +363,14 @@ export default function Home() {
       {/* CARRINHO FLUTUANTE */}
       <button
         onClick={() => setIsCartOpen(true)}
-        className="fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center text-white font-bold shadow-lg transition-transform hover:scale-110 z-40"
+        className="fixed bottom-8 right-8 w-16 h-16 rounded-full flex items-center justify-center text-white font-bold shadow-lg transition-all hover:scale-110 active:scale-95 z-40"
         style={{ backgroundColor: SITE_CONFIG.colors.primary }}
       >
         <ShoppingCart size={24} />
         {cart.length > 0 && (
           <span
             className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
-            style={{
-              backgroundColor: SITE_CONFIG.colors.accent,
-              color: SITE_CONFIG.colors.darkBg,
-            }}
+            style={{ backgroundColor: SITE_CONFIG.colors.accent, color: SITE_CONFIG.colors.darkBg }}
           >
             {cart.length}
           </span>
@@ -439,15 +384,15 @@ export default function Home() {
             <DrawerTitle>Seu Carrinho</DrawerTitle>
           </DrawerHeader>
 
-          <div className="p-4 max-h-96 overflow-y-auto">
+          <div className="p-6 max-h-96 overflow-y-auto">
             {cart.length === 0 ? (
               <p className="text-center text-gray-500">Carrinho vazio</p>
             ) : (
               <div className="space-y-4">
                 {cart.map((item) => (
-                  <div key={item.id} className="flex justify-between items-center border-b pb-4">
+                  <div key={item.id} className="flex justify-between items-center p-4 border rounded-lg">
                     <div>
-                      <p className="font-semibold">{item.name}</p>
+                      <h4 className="font-bold">{item.name}</h4>
                       <p className="text-sm text-gray-500">R$ {item.price.toFixed(2)}</p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -457,7 +402,7 @@ export default function Home() {
                       >
                         -
                       </button>
-                      <span className="px-3">{item.quantity}</span>
+                      <span className="w-8 text-center">{item.quantity}</span>
                       <button
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         className="px-2 py-1 bg-gray-200 rounded"
@@ -466,7 +411,7 @@ export default function Home() {
                       </button>
                       <button
                         onClick={() => removeFromCart(item.id)}
-                        className="ml-2 px-2 py-1 bg-red-500 text-white rounded"
+                        className="px-2 py-1 bg-red-500 text-white rounded ml-2"
                       >
                         ✕
                       </button>
@@ -479,18 +424,18 @@ export default function Home() {
 
           {/* Cupom */}
           {cart.length > 0 && (
-            <div className="p-4 border-t">
-              <div className="flex gap-2 mb-4">
+            <div className="p-6 border-t space-y-4">
+              <div className="flex gap-2">
                 <Input
-                  placeholder="Cupom de desconto"
+                  placeholder="Código do cupom"
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
                 />
                 <Button onClick={applyCoupon}>Aplicar</Button>
               </div>
 
-              {/* Totais */}
-              <div className="space-y-2 mb-4">
+              {/* Resumo */}
+              <div className="space-y-2">
                 <div className="flex justify-between">
                   <span>Subtotal:</span>
                   <span>R$ {subtotal.toFixed(2)}</span>
@@ -510,8 +455,11 @@ export default function Home() {
               {/* Botão de checkout */}
               <Button
                 onClick={goToCheckout}
-                className="w-full py-3 font-bold uppercase"
-                style={{ backgroundColor: SITE_CONFIG.colors.primary, color: 'white' }}
+                className="w-full py-3 text-lg font-bold rounded-full uppercase"
+                style={{
+                  backgroundColor: SITE_CONFIG.colors.primary,
+                  color: SITE_CONFIG.colors.textLight,
+                }}
               >
                 Finalizar Pedido
               </Button>
