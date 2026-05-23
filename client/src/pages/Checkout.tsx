@@ -92,6 +92,7 @@ export default function Checkout() {
     }
 
     setIsLoading(true);
+    toast.loading("Processando seu pedido...");
 
     try {
       // Create order with cart items
@@ -112,9 +113,14 @@ export default function Checkout() {
 
       // Redirect to checkout URL
       if (result.checkoutUrl) {
-        window.location.href = result.checkoutUrl;
+        toast.success("Pedido criado com sucesso! Redirecionando para pagamento...");
+        const checkoutUrl = result.checkoutUrl;
+        setTimeout(() => {
+          window.location.href = checkoutUrl;
+        }, 1000);
       } else {
         toast.error("Erro ao gerar link de pagamento");
+        setIsLoading(false);
       }
     } catch (error) {
       console.error("Checkout error:", error);
@@ -225,7 +231,7 @@ export default function Checkout() {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-red-600 hover:bg-red-700 gap-2"
+                  className="w-full bg-red-600 hover:bg-red-700 gap-2 transition-all duration-300 transform hover:scale-105 active:scale-95"
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   {isLoading ? "Processando..." : "Ir para Pagamento"}

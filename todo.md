@@ -109,3 +109,10 @@
 - [x] Implementar API para criar avaliação
 - [x] Exibir avaliações na página de confirmação de pedido
 - [x] Mostrar média de avaliações no catálogo
+
+## Animações e Feedback Visual
+- [x] Implementar animação de carregamento ao adicionar item ao carrinho
+- [x] Adicionar toast/notificação de sucesso ao adicionar item
+- [x] Implementar animação de entrada do carrinho
+- [x] Adicionar feedback visual de quantidade atualizada
+- [x] Implementar skeleton loading para produtos
