@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock env first
 vi.mock('./_core/env', () => ({
-  env: {
+  ENV: {
     TWILIO_ACCOUNT_SID: 'AC328bc9400f43fb5dbb2178a26c148419',
     TWILIO_AUTH_TOKEN: 'e684ae4cad361aeb0220bdd4f7062a97',
     TWILIO_WHATSAPP_NUMBER: '+5551999999999',

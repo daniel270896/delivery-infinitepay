@@ -1,6 +1,8 @@
 import twilio from 'twilio';
 import type { MessageInstance } from 'twilio/lib/rest/api/v2010/account/message';
-import { env } from './_core/env';
+import { ENV } from './_core/env';
+
+const env = ENV;
 
 const client = env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN 
   ? twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN)
