@@ -233,9 +233,9 @@ export default function OrderConfirmation() {
             </h3>
             <div className="space-y-3">
               <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
+                {[1, 2, 3, 4, 5].map((star, idx) => (
                   <Star
-                    key={star}
+                    key={`rating-display-${idx}`}
                     className={`w-6 h-6 ${
                       star <= existingRating.rating
                         ? "fill-yellow-500 text-yellow-500"
@@ -262,9 +262,9 @@ export default function OrderConfirmation() {
             </h3>
             <div className="space-y-4">
               <div className="flex gap-2">
-                {[1, 2, 3, 4, 5].map((star) => (
+                {[1, 2, 3, 4, 5].map((star, idx) => (
                   <button
-                    key={star}
+                    key={`rating-input-${idx}`}
                     onClick={() => setRating(star)}
                     className="transition-transform hover:scale-110"
                   >
