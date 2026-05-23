@@ -64,7 +64,7 @@ export function registerCheckoutRoutes(app: Express) {
       const totalAmountCents = Math.round(order.totalAmount * 100);
 
       // Prepare payload for InfinitePay API
-      const checkoutPayload = {
+      const checkoutPayload: Record<string, any> = {
         handle: process.env.INFINITEPAY_HANDLE || "eradoxis",
         order_nsu: orderId.toString(),
         redirect_url: `${process.env.FRONTEND_URL || "http://localhost:3000"}/order/${orderId}/success`,
@@ -76,26 +76,36 @@ export function registerCheckoutRoutes(app: Express) {
             description: `Pedido Era do Xis #${orderId}`,
           },
         ],
-        // Optional: customer data if available
-        ...(order.customerName && {
-          customer: {
-            name: order.customerName,
-            email: order.customerEmail || "",
-            phone_number: order.customerPhone || "",
-          },
-        }),
       };
 
+      // Add optional customer data if available
+      if (order.customerName || order.customerEmail || order.customerPhone) {
+        checkoutPayload.customer = {
+          name: order.customerName || "",
+          email: order.customerEmail || "",
+          phone_number: order.customerPhone || "",
+        };
+      }
+
+      // Add optional address data if available
+      if (order.customerAddress) {
+        checkoutPayload.address = {
+          street: order.customerAddress || "",
+          cep: "",
+          neighborhood: "",
+          number: "",
+          complement: "",
+        };
+      }
+
       // Call InfinitePay API
-      const apiUrl = `${INFINITEPAY_API_URL}/links`;
+      const apiUrl = `https://api.infinitepay.io/invoices/public/checkout/links`;
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
 
-      // Add API key if configured
-      if (INFINITEPAY_API_KEY) {
-        headers["Authorization"] = `Bearer ${INFINITEPAY_API_KEY}`;
-      }
+      // Note: InfinitePay API doesn't require authentication header
+      // The handle identifies the account
 
       const ipResponse = await fetch(apiUrl, {
         method: "POST",
