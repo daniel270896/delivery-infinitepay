@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import { ShoppingCart, MapPin, Phone, Lock, Truck, Wallet } from 'lucide-react';
+import { ShoppingCart, MapPin, Phone, Lock, Truck, Wallet, Settings } from 'lucide-react';
+import { useAuth } from '@/_core/hooks/useAuth';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -67,6 +69,9 @@ interface CartItem {
 export default function Home() {
   // Inicializar animações GSAP
   useAnimations();
+
+  const { user } = useAuth();
+  const [, navigate] = useLocation();
 
   // Carregar produtos do banco de dados
   const { data: dbProducts, isLoading: productsLoading } = trpc.products.list.useQuery();
@@ -160,6 +165,28 @@ export default function Home() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}>
+      {/* BOTÃO DE GERENCIAMENTO - Visível apenas para admins */}
+      {user?.role === 'admin' && (
+        <div className="fixed top-4 left-4 z-50 flex flex-col gap-2">
+          <button
+            onClick={() => navigate('/admin/products')}
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-white shadow-lg transition-all hover:scale-105 active:scale-95"
+            style={{ backgroundColor: 'rgba(211,47,47,0.92)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.15)' }}
+            title="Gerenciar Cardápio"
+          >
+            <Settings size={16} className="animate-spin" style={{ animationDuration: '4s' }} />
+            Gerenciamento
+          </button>
+          <button
+            onClick={() => navigate('/admin')}
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-white shadow-lg transition-all hover:scale-105 active:scale-95"
+            style={{ backgroundColor: 'rgba(30,30,30,0.92)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.15)' }}
+            title="Painel de Pedidos"
+          >
+            📋 Pedidos
+          </button>
+        </div>
+      )}
       {/* HERO SECTION - Exatamente como no vídeo */}
       <section
         className="hero-section relative min-h-screen flex items-center justify-center text-center overflow-hidden"
