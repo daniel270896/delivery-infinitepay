@@ -6,6 +6,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { registerWebhookRoutes } from "../webhook";
+import { registerAdminRoutes } from "../adminRoutes";
 import { registerCheckoutRoutes } from "../checkout";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -41,6 +42,7 @@ async function startServer() {
   registerOAuthRoutes(app);
   registerCheckoutRoutes(app);
   registerWebhookRoutes(app);
+  registerAdminRoutes(app);
   
   // Initialize WhatsApp connection (Baileys)
   try {

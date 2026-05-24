@@ -196,3 +196,11 @@
 - [x] Atualizar catálogo da Home para carregar produtos do banco de dados (trpc.products.list)
 - [x] Catálogo mostra foto real do produto quando disponível
 - [x] Adicionar rota /admin/products no App.tsx
+
+## Login Admin Próprio (Em desenvolvimento)
+- [ ] Rota backend: POST /api/admin/login com usuário/senha e retorno de JWT
+- [ ] Variáveis de ambiente ADMIN_USERNAME e ADMIN_PASSWORD
+- [ ] Botão discreto "⚙" no canto inferior direito do site (sempre visível)
+- [ ] Popup de login com campos usuário e senha
+- [ ] Ao autenticar: salvar token em localStorage e revelar botões Gerenciamento/Pedidos
+- [ ] Ao sair: limpar token e ocultar botões admin

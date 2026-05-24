@@ -10,6 +10,7 @@ import AdminProducts from "./pages/AdminProducts";
 import Checkout from "./pages/Checkout";
 import OrderConfirmation from "./pages/OrderConfirmation";
 import OrderTracking from "./pages/OrderTracking";
+import { AdminLoginButton } from "./components/AdminLoginButton";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -43,6 +44,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <AdminLoginButton />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

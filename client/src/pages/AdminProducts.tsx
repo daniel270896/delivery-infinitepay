@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { trpc } from "@/lib/trpc";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,7 +45,7 @@ const emptyForm: ProductForm = {
 
 export default function AdminProducts() {
   const [, navigate] = useLocation();
-  const { user, isAuthenticated } = useAuth();
+  const { isAdminLoggedIn } = useAdminAuth();
   const utils = trpc.useUtils();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -57,7 +57,7 @@ export default function AdminProducts() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: products, isLoading } = trpc.products.adminList.useQuery(undefined, {
-    enabled: user?.role === "admin",
+    enabled: isAdminLoggedIn,
   });
 
   const createMutation = trpc.products.create.useMutation({
@@ -107,21 +107,13 @@ export default function AdminProducts() {
     onError: (e) => toast.error(e.message),
   });
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-red-500" />
-      </div>
-    );
-  }
-
-  if (!user || user.role !== "admin") {
+  if (!isAdminLoggedIn) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">
         <div className="text-center">
           <Package className="w-16 h-16 mx-auto mb-4 text-slate-500" />
           <h2 className="text-2xl font-bold mb-2">Acesso Restrito</h2>
-          <p className="text-slate-400 mb-6">Você precisa ser administrador para acessar esta página.</p>
+          <p className="text-slate-400 mb-6">Use o botão ⚙ no canto inferior esquerdo do site para fazer login como administrador.</p>
           <Button onClick={() => navigate("/")} variant="outline">Voltar ao início</Button>
         </div>
       </div>
