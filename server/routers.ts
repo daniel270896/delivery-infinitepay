@@ -1,4 +1,6 @@
 import { COOKIE_NAME } from "@shared/const";
+import { TRPCError } from "@trpc/server";
+import { storagePut } from "./storage";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
@@ -24,6 +26,70 @@ export const appRouter = router({
   products: router({
     list: publicProcedure.query(() => db.getProducts()),
     getById: publicProcedure.input(z.number()).query(({ input }) => db.getProductById(input)),
+
+    // Admin: listar todos (incluindo inativos)
+    adminList: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+      return db.getAllProducts();
+    }),
+
+    // Admin: criar produto
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string().min(1),
+        description: z.string().optional(),
+        price: z.number().int().min(1), // em centavos
+        category: z.string().min(1),
+        imageUrl: z.string().optional(),
+        active: z.number().int().default(1),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+        await db.createProduct(input);
+        return { success: true };
+      }),
+
+    // Admin: atualizar produto
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number().int(),
+        name: z.string().min(1).optional(),
+        description: z.string().optional(),
+        price: z.number().int().min(1).optional(),
+        category: z.string().min(1).optional(),
+        imageUrl: z.string().optional(),
+        active: z.number().int().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+        const { id, ...data } = input;
+        await db.updateProduct(id, data);
+        return { success: true };
+      }),
+
+    // Admin: excluir produto (soft delete)
+    delete: protectedProcedure
+      .input(z.number().int())
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+        await db.deleteProduct(input);
+        return { success: true };
+      }),
+
+    // Admin: upload de imagem do produto
+    uploadImage: protectedProcedure
+      .input(z.object({
+        fileName: z.string(),
+        fileBase64: z.string(), // base64 da imagem
+        mimeType: z.string().default('image/jpeg'),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+        const buffer = Buffer.from(input.fileBase64, 'base64');
+        const key = `products/${Date.now()}-${input.fileName}`;
+        const { url } = await storagePut(key, buffer, input.mimeType);
+        return { url };
+      }),
   }),
 
   addOns: router({

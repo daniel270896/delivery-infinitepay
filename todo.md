@@ -186,3 +186,13 @@
 - [x] Usar domínio Manus (noreply@manus.space) para emails
 - [x] Testar fluxo completo com Baileys
 - [x] Todos os 86 testes passando
+
+## Painel Admin de Produtos (Concluído)
+- [x] Criar rotas tRPC admin: products.adminList, products.create, products.update, products.delete, products.uploadImage
+- [x] Criar página AdminProducts em /admin/products com CRUD completo
+- [x] Upload de foto do produto via S3 (base64 → storagePut)
+- [x] Soft delete (inativar produto sem apagar do banco)
+- [x] Toggle ativo/inativo (olho) diretamente na lista
+- [x] Atualizar catálogo da Home para carregar produtos do banco de dados (trpc.products.list)
+- [x] Catálogo mostra foto real do produto quando disponível
+- [x] Adicionar rota /admin/products no App.tsx

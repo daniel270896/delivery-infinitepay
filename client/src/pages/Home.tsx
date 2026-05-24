@@ -6,6 +6,8 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { useAnimations } from '@/hooks/useAnimations';
+import { trpc } from '@/lib/trpc';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Configuração do site
 const SITE_CONFIG = {
@@ -66,6 +68,9 @@ export default function Home() {
   // Inicializar animações GSAP
   useAnimations();
 
+  // Carregar produtos do banco de dados
+  const { data: dbProducts, isLoading: productsLoading } = trpc.products.list.useQuery();
+
   const [cart, setCart] = useState<CartItem[]>(() => {
     const saved = localStorage.getItem('cart');
     return saved ? JSON.parse(saved) : [];
@@ -74,6 +79,25 @@ export default function Home() {
   const [coupon, setCoupon] = useState('');
   const [discount, setDiscount] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('Xis Clássicos');
+
+  // Agrupar produtos do banco por categoria
+  const productsByCategory = dbProducts?.reduce((acc: Record<string, any[]>, product) => {
+    const cat = product.category ?? 'Outros';
+    if (!acc[cat]) acc[cat] = [];
+    acc[cat].push(product);
+    return acc;
+  }, {}) ?? {};
+
+  const categories = Object.keys(productsByCategory);
+
+  // Atualizar categoria selecionada quando produtos carregam
+  const [categoryInitialized, setCategoryInitialized] = useState(false);
+  useEffect(() => {
+    if (!categoryInitialized && categories.length > 0) {
+      setSelectedCategory(categories[0]);
+      setCategoryInitialized(true);
+    }
+  }, [categories, categoryInitialized]);
 
   // Salvar carrinho no localStorage
   useEffect(() => {
@@ -257,72 +281,89 @@ export default function Home() {
           </h2>
 
           {/* Abas de categorias */}
-          <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-            <TabsList className="grid grid-cols-2 md:grid-cols-4 mb-12 w-full">
-              {Object.keys(PRODUCTS).map((category, index) => (
-                <TabsTrigger key={`category-${index}`} value={category} className="text-sm md:text-base">
-                  {category}
-                </TabsTrigger>
+          {productsLoading ? (
+            <div className="grid grid-cols-2 gap-6">
+              {[1,2,3,4].map(i => (
+                <Skeleton key={i} className="h-64 rounded-2xl bg-slate-700" />
               ))}
-            </TabsList>
+            </div>
+          ) : categories.length === 0 ? (
+            <p className="text-center py-12" style={{ color: SITE_CONFIG.colors.textMuted }}>Nenhum produto disponível no momento.</p>
+          ) : (
+            <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+              <TabsList
+                className="mb-12 w-full flex flex-wrap gap-1 h-auto"
+                style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
+              >
+                {categories.map((category, index) => (
+                  <TabsTrigger key={`category-${index}`} value={category} className="text-sm md:text-base flex-1 min-w-fit">
+                    {category}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
 
-            {/* Produtos em grid 2 colunas */}
-            {Object.entries(PRODUCTS).map(([category, products]) => (
-              <TabsContent key={category} value={category}>
-                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                  {products.map((product: any) => (
-                    <div
-                      key={product.id}
-                      data-product-card
-                      className="rounded-2xl overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1"
-                      style={{ backgroundColor: SITE_CONFIG.colors.cardBg }}
-                    >
-                      {/* Imagem do produto */}
+              {/* Produtos em grid 2 colunas */}
+              {categories.map((category) => (
+                <TabsContent key={category} value={category}>
+                  <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {productsByCategory[category]?.map((product: any) => (
                       <div
-                        className="w-full h-40 md:h-48 flex items-center justify-center text-5xl md:text-6xl"
-                        style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}
+                        key={product.id}
+                        data-product-card
+                        className="rounded-2xl overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1"
+                        style={{ backgroundColor: SITE_CONFIG.colors.cardBg }}
                       >
-                        🍔
-                      </div>
-
-                      {/* Informações */}
-                      <div className="p-4 md:p-5 flex flex-col flex-grow">
-                        <h3
-                          className="text-base md:text-lg font-bold mb-2"
-                          style={{ color: SITE_CONFIG.colors.textLight }}
+                        {/* Imagem do produto */}
+                        <div
+                          className="w-full h-40 md:h-48 flex items-center justify-center overflow-hidden"
+                          style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}
                         >
-                          {product.name}
-                        </h3>
-                        <p
-                          className="text-xs md:text-sm mb-4 flex-grow line-clamp-2"
-                          style={{ color: SITE_CONFIG.colors.textMuted }}
-                        >
-                          {product.description}
-                        </p>
+                          {product.imageUrl ? (
+                            <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-5xl md:text-6xl">🍔</span>
+                          )}
+                        </div>
 
-                        {/* Preço e botão */}
-                        <div className="flex justify-between items-center">
-                          <span
-                            className="text-lg md:text-2xl font-bold"
-                            style={{ color: SITE_CONFIG.colors.accent }}
+                        {/* Informações */}
+                        <div className="p-4 md:p-5 flex flex-col flex-grow">
+                          <h3
+                            className="text-base md:text-lg font-bold mb-2"
+                            style={{ color: SITE_CONFIG.colors.textLight }}
                           >
-                            R$ {product.price.toFixed(2)}
-                          </span>
-                          <button
-                            onClick={() => addToCart(product)}
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold transition-all hover:scale-110 active:scale-95"
-                            style={{ backgroundColor: SITE_CONFIG.colors.primary }}
+                            {product.name}
+                          </h3>
+                          <p
+                            className="text-xs md:text-sm mb-4 flex-grow line-clamp-2"
+                            style={{ color: SITE_CONFIG.colors.textMuted }}
                           >
-                            +
-                          </button>
+                            {product.description}
+                          </p>
+
+                          {/* Preço e botão */}
+                          <div className="flex justify-between items-center">
+                            <span
+                              className="text-lg md:text-2xl font-bold"
+                              style={{ color: SITE_CONFIG.colors.accent }}
+                            >
+                              R$ {(product.price / 100).toFixed(2).replace('.', ',')}
+                            </span>
+                            <button
+                              onClick={() => addToCart(product)}
+                              className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold transition-all hover:scale-110 active:scale-95"
+                              style={{ backgroundColor: SITE_CONFIG.colors.primary }}
+                            >
+                              +
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </TabsContent>
-            ))}
-          </Tabs>
+                    ))}
+                  </div>
+                </TabsContent>
+              ))}
+            </Tabs>
+          )}
         </div>
       </section>
 
