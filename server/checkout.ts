@@ -67,8 +67,8 @@ export function registerCheckoutRoutes(app: Express) {
       const checkoutPayload: Record<string, any> = {
         handle: process.env.INFINITEPAY_HANDLE || "eradoxis",
         order_nsu: orderId.toString(),
-        redirect_url: `${process.env.FRONTEND_URL || "http://localhost:3000"}/order/${orderId}/success`,
-        webhook_url: `${process.env.BACKEND_URL || "http://localhost:3000"}/api/webhook/infinitepay`,
+        redirect_url: `${process.env.APP_URL || "https://eradoxispayment.manus.space"}/order-confirmation?orderId=${orderId}`,
+        webhook_url: `${process.env.APP_URL || "https://eradoxispayment.manus.space"}/api/webhook/infinitepay`,
         items: [
           {
             quantity: 1,

@@ -103,7 +103,8 @@ export const appRouter = router({
           description: `Product ${item.productId}`,
         }));
 
-        const webhookUrl = `${process.env.VITE_FRONTEND_FORGE_API_URL || "http://localhost:3000"}/api/webhook/infinitepay`;
+        const appUrl = process.env.APP_URL || "https://eradoxispayment.manus.space";
+        const webhookUrl = `${appUrl}/api/webhook/infinitepay`;
         const checkoutResult = await generateCheckoutLink({
           handle: INFINITEPAY_CONFIG.handle,
           items: checkoutItems,
