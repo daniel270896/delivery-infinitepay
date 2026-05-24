@@ -171,7 +171,7 @@ export default function OrderConfirmation() {
                     </p>
                   </div>
                   <p className="text-red-500 font-semibold">
-                    R$ {(item.subtotal).toFixed(2)}
+                    R$ {(item.subtotal / 100).toFixed(2).replace('.', ',')}
                   </p>
                 </div>
               ))}
@@ -179,7 +179,7 @@ export default function OrderConfirmation() {
             <div className="flex justify-between items-center mt-4 pt-4 border-t border-slate-600">
               <span className="font-bold">Total:</span>
               <span className="text-2xl font-bold text-red-500">
-                R$ {(order.total).toFixed(2)}
+                R$ {(order.total / 100).toFixed(2).replace('.', ',')}
               </span>
             </div>
           </Card>

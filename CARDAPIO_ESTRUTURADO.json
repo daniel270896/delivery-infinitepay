@@ -1,0 +1,494 @@
+{
+  "products": [
+    {
+      "id": 40001,
+      "name": "Xis Salada",
+      "category": "Xis Clássicos",
+      "price": 3290,
+      "description": "Hambúrguer de carne, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40002,
+      "name": "Xis Frango",
+      "category": "Xis Clássicos",
+      "price": 3290,
+      "description": "Frango em cubos, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40003,
+      "name": "Xis Calabresa",
+      "category": "Xis Clássicos",
+      "price": 3290,
+      "description": "Calabresa fatiada, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40004,
+      "name": "Xis Bacon",
+      "category": "Xis Clássicos",
+      "price": 4490,
+      "description": "Hambúrguer de carne, 120g de bacon fatiado, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40005,
+      "name": "Xis Filé",
+      "category": "Xis Clássicos",
+      "price": 4690,
+      "description": "Iscas de filé, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40006,
+      "name": "Xis Coração",
+      "category": "Xis Clássicos",
+      "price": 4290,
+      "description": "Coração, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40007,
+      "name": "Xis À Moda da Casa",
+      "category": "Xis Especiais",
+      "price": 4890,
+      "description": "Dois hambúrgueres 150g cada, coração 80g, bacon 80g, cebola na chapa, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40008,
+      "name": "Xis Filé Acebolado com Cheddar",
+      "category": "Xis Especiais",
+      "price": 4290,
+      "description": "Iscas de filé, cebola na chapa, cheddar cremoso, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40009,
+      "name": "Xis Strogonoff de Filé/Frango",
+      "category": "Xis Especiais",
+      "price": 4890,
+      "description": "Iscas de filé ou frango em cubos, pão d'água (cervejinha), molho de tomate pomodoro, creme de leite, maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40010,
+      "name": "Xis Vegetariano",
+      "category": "Xis Especiais",
+      "price": 4490,
+      "description": "Queijos provolone, catupiry, muçarela e parmesão, cebola na chapa, ovo, maionese, milho, ervilha, alface, tomate."
+    },
+    {
+      "id": 40011,
+      "name": "Xis Portuguesa",
+      "category": "Xis Especiais",
+      "price": 4490,
+      "description": "Calabresa fatiada, pimentão picado, cebola, azeitonas, orégano, pão d'água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo muçarela e ovo."
+    },
+    {
+      "id": 40012,
+      "name": "Hambúrguer Carne e Queijo",
+      "category": "Hambúrguer",
+      "price": 2490,
+      "description": "Pão Brioche, hambúrguer artesanal, queijo muçarela derretido, maionese da casa, ketchup, mostarda e molho barbecue."
+    },
+    {
+      "id": 40013,
+      "name": "Hambúrguer Bacon Clássico",
+      "category": "Hambúrguer",
+      "price": 3290,
+      "description": "Pão Brioche, hambúrguer artesanal, bacon 60g, cheddar cremoso, maionese da casa, ketchup, mostarda e molho barbecue, alface e tomate."
+    },
+    {
+      "id": 40014,
+      "name": "Hambúrguer Duplo Bacon",
+      "category": "Hambúrguer",
+      "price": 3690,
+      "description": "Pão Brioche, dois hambúrgueres artesanais, bacon 120g, três anéis de cebola empanados, cheddar cremoso, maionese da casa, ketchup, mostarda e molho barbecue."
+    },
+    {
+      "id": 40015,
+      "name": "Hambúrguer À Moda da Casa",
+      "category": "Hambúrguer",
+      "price": 3790,
+      "description": "Pão Brioche, dois hambúrgueres artesanais, 50g de queijo provolone, muçarela, cebola, picles, maionese da casa, ketchup, mostarda e molho barbecue."
+    },
+    {
+      "id": 40016,
+      "name": "Hambúrguer Chicken Bacon",
+      "category": "Hambúrguer",
+      "price": 3690,
+      "description": "Pão Brioche, peito de frango à milanesa, bacon 60g, queijo muçarela derretido, maionese da casa, ketchup, mostarda, molho barbecue, alface e tomate."
+    },
+    {
+      "id": 40017,
+      "name": "Dog Salsicha",
+      "category": "Dogs",
+      "price": 2500,
+      "description": "Pão d'água 27cm, duas salsichas, maionese, milho, ervilha, batata palha, alface, tomate, queijo muçarela, ketchup e mostarda."
+    },
+    {
+      "id": 40018,
+      "name": "Dog Calabresa",
+      "category": "Dogs",
+      "price": 2800,
+      "description": "Pão d'água 27cm, calabresa 120g, maionese, milho, ervilha, batata palha, alface, tomate, queijo muçarela, ketchup e mostarda."
+    },
+    {
+      "id": 40019,
+      "name": "Dog Frango",
+      "category": "Dogs",
+      "price": 2800,
+      "description": "Pão d'água 27cm, frango em cubos, cebola na chapa, maionese, alface, tomate e queijo muçarela."
+    },
+    {
+      "id": 40020,
+      "name": "Dog Coração",
+      "category": "Dogs",
+      "price": 3500,
+      "description": "Pão d'água 27cm, coração, cebola na chapa, maionese, alface, tomate e queijo muçarela."
+    },
+    {
+      "id": 40021,
+      "name": "Dog Picanha",
+      "category": "Dogs",
+      "price": 3800,
+      "description": "Pão d'água 27cm, iscas de filé, cebola na chapa, maionese, alface, tomate e queijo muçarela."
+    },
+    {
+      "id": 40022,
+      "name": "Bauru Filé",
+      "category": "Baurus",
+      "price": 3490,
+      "description": "Pão d'água (cervejinha) na chapa, maionese da casa, iscas de filé, queijo muçarela, ovo, alface e tomate."
+    },
+    {
+      "id": 40023,
+      "name": "Bauru Strogonoff de Carne/Frango",
+      "category": "Baurus",
+      "price": 3990,
+      "description": "Iscas de filé ou frango em cubos, pão d'água (cervejinha) na chapa, catupiry, molho de tomate pomodoro, creme de leite, maionese, ovo, alface e tomate."
+    },
+    {
+      "id": 40024,
+      "name": "Bauru À Moda da Casa",
+      "category": "Baurus",
+      "price": 4090,
+      "description": "Pão d'água (cervejinha) na chapa, maionese da casa, iscas de filé 160g, bacon 60g, cebola na chapa, queijo muçarela, ovo, alface e tomate."
+    },
+    {
+      "id": 40025,
+      "name": "Ala Minutas Carne",
+      "category": "Ala Minutas",
+      "price": 3290,
+      "description": "Arroz 180g, feijão 180g, bife de carne 160g, ovo, batata frita 200g, salada de alface e tomate."
+    },
+    {
+      "id": 40026,
+      "name": "Ala Minutas Frango",
+      "category": "Ala Minutas",
+      "price": 3290,
+      "description": "Arroz 180g, feijão 180g, bife de frango 160g, ovo, batata frita 200g, salada de alface e tomate."
+    },
+    {
+      "id": 40027,
+      "name": "Ala Minutas À Parmeggiana",
+      "category": "Ala Minutas",
+      "price": 4490,
+      "description": "Arroz 180g, bife de carne à milanesa 160g, presunto, orégano, molho sugo da casa, ovo, batata frita 200g, salada de alface e tomate."
+    },
+    {
+      "id": 40028,
+      "name": "Ala Minutas À Milanesa",
+      "category": "Ala Minutas",
+      "price": 4290,
+      "description": "Arroz 180g, feijão 180g, bife de carne 160g à milanesa, ovo, batata frita 200g, salada de alface e tomate."
+    },
+    {
+      "id": 40029,
+      "name": "Carreteiro Filé",
+      "category": "Carreteiro na Chapa",
+      "price": 4090,
+      "description": "Iscas de filé 180g, arroz, tomate, pimentão, cebola na chapa, molho de tomate pomodoro e salada de alface e tomate."
+    },
+    {
+      "id": 40030,
+      "name": "Carreteiro Calabresa",
+      "category": "Carreteiro na Chapa",
+      "price": 4090,
+      "description": "Calabresa 120g, arroz, tomate, pimentão, cebola na chapa, molho de tomate pomodoro e salada de alface e tomate."
+    },
+    {
+      "id": 40031,
+      "name": "Carreteiro Misto",
+      "category": "Carreteiro na Chapa",
+      "price": 4290,
+      "description": "Calabresa 100g, iscas de filé 100g, arroz, tomate, pimentão, cebola na chapa, molho de tomate pomodoro, salada de alface e tomate."
+    },
+    {
+      "id": 40032,
+      "name": "Carreteiro Filé Cremoso",
+      "category": "Carreteiro na Chapa",
+      "price": 4590,
+      "description": "Iscas de filé 180g, creme de leite, arroz, tomate, pimentão, cebola na chapa, molho de tomate pomodoro, salada de alface e tomate."
+    },
+    {
+      "id": 40033,
+      "name": "Batata Frita P",
+      "category": "Porções",
+      "price": 1490,
+      "description": "Porção pequena de batata frita (200g)."
+    },
+    {
+      "id": 40034,
+      "name": "Batata Frita M",
+      "category": "Porções",
+      "price": 1890,
+      "description": "Porção média de batata frita (400g)."
+    },
+    {
+      "id": 40035,
+      "name": "Batata Frita G",
+      "category": "Porções",
+      "price": 2690,
+      "description": "Porção grande de batata frita (800g)."
+    },
+    {
+      "id": 40036,
+      "name": "Anéis de Cebola à Milanesa",
+      "category": "Porções",
+      "price": 1890,
+      "description": "Anéis de cebola à milanesa (12 unidades)."
+    },
+    {
+      "id": 40037,
+      "name": "Aipim Frito",
+      "category": "Porções",
+      "price": 1890,
+      "description": "Aipim frito (400g)."
+    },
+    {
+      "id": 40038,
+      "name": "Polenta Frita",
+      "category": "Porções",
+      "price": 1890,
+      "description": "Polenta frita (400g)."
+    },
+    {
+      "id": 40039,
+      "name": "Picado",
+      "category": "Porções",
+      "price": 6090,
+      "description": "Coração, batata frita 400g, aipim frito 400g, polenta frita 400g."
+    },
+    {
+      "id": 40040,
+      "name": "Picadão",
+      "category": "Porções",
+      "price": 8690,
+      "description": "Coração, batata frita 400g, aipim frita 400g, polenta frita 400g, anéis de cebola à milanesa 6 unidades, filé na chapa 180g e peito de frango à milanesa 3 unidades."
+    },
+    {
+      "id": 40041,
+      "name": "Torre de Batata Pequena",
+      "category": "Porções",
+      "price": 5490,
+      "description": "Torre de batata pequena (400g). Observação: Cada torre permite adicionar até 2 recheios entre os seguintes: Calabresa, frango, coração, strogonoff de filé ou de frango, e queijo muçarela."
+    },
+    {
+      "id": 40042,
+      "name": "Torre de Batata Média",
+      "category": "Porções",
+      "price": 7490,
+      "description": "Torre de batata média (600g). Observação: Cada torre permite adicionar até 2 recheios entre os seguintes: Calabresa, frango, coração, strogonoff de filé ou de frango, e queijo muçarela."
+    },
+    {
+      "id": 40043,
+      "name": "Torre de Batata Grande",
+      "category": "Porções",
+      "price": 8490,
+      "description": "Torre de batata grande (800g). Observação: Cada torre permite adicionar até 2 recheios entre os seguintes: Calabresa, frango, coração, strogonoff de filé ou de frango, e queijo muçarela."
+    },
+    {
+      "id": 40044,
+      "name": "Água",
+      "category": "Bebidas - Refrigerantes",
+      "price": 500,
+      "description": "Água mineral."
+    },
+    {
+      "id": 40045,
+      "name": "Refrigerante 200ml",
+      "category": "Bebidas - Refrigerantes",
+      "price": 300,
+      "description": "Refrigerante em lata 200ml."
+    },
+    {
+      "id": 40046,
+      "name": "Refrigerante 350ml",
+      "category": "Bebidas - Refrigerantes",
+      "price": 700,
+      "description": "Refrigerante em lata 350ml."
+    },
+    {
+      "id": 40047,
+      "name": "H2O 500ml",
+      "category": "Bebidas - Refrigerantes",
+      "price": 800,
+      "description": "Água mineral H2O 500ml."
+    },
+    {
+      "id": 40048,
+      "name": "Refrigerante 600ml",
+      "category": "Bebidas - Refrigerantes",
+      "price": 1000,
+      "description": "Refrigerante 600ml."
+    },
+    {
+      "id": 40049,
+      "name": "Refrigerante 2L",
+      "category": "Bebidas - Refrigerantes",
+      "price": 1500,
+      "description": "Refrigerante 2L (vários sabores)."
+    },
+    {
+      "id": 40050,
+      "name": "Coca-Cola 2L",
+      "category": "Bebidas - Refrigerantes",
+      "price": 1800,
+      "description": "Coca-Cola 2L."
+    },
+    {
+      "id": 40051,
+      "name": "Energético",
+      "category": "Bebidas - Refrigerantes",
+      "price": 1000,
+      "description": "Bebida energética."
+    },
+    {
+      "id": 40052,
+      "name": "Suco Kapo",
+      "category": "Bebidas - Refrigerantes",
+      "price": 500,
+      "description": "Suco Kapo."
+    },
+    {
+      "id": 40053,
+      "name": "Longneck",
+      "category": "Bebidas - Cervejas",
+      "price": 1000,
+      "description": "Cerveja Longneck."
+    },
+    {
+      "id": 40054,
+      "name": "Cerveja Latão",
+      "category": "Bebidas - Cervejas",
+      "price": 1200,
+      "description": "Cerveja em latão."
+    },
+    {
+      "id": 40055,
+      "name": "Cerveja 600ml",
+      "category": "Bebidas - Cervejas",
+      "price": 1800,
+      "description": "Cerveja 600ml."
+    },
+    {
+      "id": 40056,
+      "name": "Torre Chopp 1,5L",
+      "category": "Bebidas - Chopp",
+      "price": 3000,
+      "description": "Torre de chopp 1,5L."
+    },
+    {
+      "id": 40057,
+      "name": "Torre Chopp 3L",
+      "category": "Bebidas - Chopp",
+      "price": 5000,
+      "description": "Torre de chopp 3L."
+    },
+    {
+      "id": 40058,
+      "name": "Combo Hambúrguer Carne e Queijo",
+      "category": "Combos",
+      "price": 3890,
+      "description": "Hambúrguer Carne e Queijo + Batata Frita M + Refrigerante Lata."
+    },
+    {
+      "id": 40059,
+      "name": "Combo Hambúrguer Bacon Clássico",
+      "category": "Combos",
+      "price": 4690,
+      "description": "Hambúrguer Bacon Clássico + Batata Frita M + Refrigerante Lata."
+    },
+    {
+      "id": 40060,
+      "name": "Combo Hambúrguer Duplo Bacon",
+      "category": "Combos",
+      "price": 5090,
+      "description": "Hambúrguer Duplo Bacon + Batata Frita M + Refrigerante Lata."
+    },
+    {
+      "id": 40061,
+      "name": "Combo Hambúrguer À Moda da Casa",
+      "category": "Combos",
+      "price": 5190,
+      "description": "Hambúrguer À Moda da Casa + Batata Frita M + Refrigerante Lata."
+    },
+    {
+      "id": 40062,
+      "name": "Combo Hambúrguer Chicken Bacon",
+      "category": "Combos",
+      "price": 5090,
+      "description": "Hambúrguer Chicken Bacon + Batata Frita M + Refrigerante Lata."
+    },
+    {
+      "id": 40063,
+      "name": "Combo Ala Minutas Carne",
+      "category": "Combos",
+      "price": 3690,
+      "description": "Ala Minutas Carne + Refrigerante Lata."
+    },
+    {
+      "id": 40064,
+      "name": "Combo Ala Minutas Frango",
+      "category": "Combos",
+      "price": 3690,
+      "description": "Ala Minutas Frango + Refrigerante Lata."
+    },
+    {
+      "id": 40065,
+      "name": "Combo Ala Minutas À Parmeggiana",
+      "category": "Combos",
+      "price": 4890,
+      "description": "Ala Minutas À Parmeggiana + Refrigerante Lata."
+    },
+    {
+      "id": 40066,
+      "name": "Combo Ala Minutas À Milanesa",
+      "category": "Combos",
+      "price": 4690,
+      "description": "Ala Minutas À Milanesa + Refrigerante Lata."
+    },
+    {
+      "id": 40067,
+      "name": "Combo Carreteiro Filé",
+      "category": "Combos",
+      "price": 4490,
+      "description": "Carreteiro Filé + Refrigerante Lata."
+    },
+    {
+      "id": 40068,
+      "name": "Combo Carreteiro Calabresa",
+      "category": "Combos",
+      "price": 4490,
+      "description": "Carreteiro Calabresa + Refrigerante Lata."
+    },
+    {
+      "id": 40069,
+      "name": "Combo Carreteiro Misto",
+      "category": "Combos",
+      "price": 4690,
+      "description": "Carreteiro Misto + Refrigerante Lata."
+    },
+    {
+      "id": 40070,
+      "name": "Combo Carreteiro Filé Cremoso",
+      "category": "Combos",
+      "price": 4990,
+      "description": "Carreteiro Filé Cremoso + Refrigerante Lata."
+    }
+  ]
+}

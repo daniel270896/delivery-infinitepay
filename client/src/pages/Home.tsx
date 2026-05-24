@@ -437,7 +437,7 @@ export default function Home() {
                   <div key={item.productId} className="flex justify-between items-center p-4 border rounded-lg">
                     <div>
                       <h4 className="font-bold">{item.name}</h4>
-                      <p className="text-sm text-gray-500">R$ {item.price.toFixed(2)}</p>
+                      <p className="text-sm text-gray-500">R$ {(item.price / 100).toFixed(2).replace('.', ',')}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -482,17 +482,17 @@ export default function Home() {
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span>Subtotal:</span>
-                  <span>R$ {subtotal.toFixed(2)}</span>
+                  <span>R$ {(subtotal / 100).toFixed(2).replace('.', ',')}</span>
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Desconto:</span>
-                    <span>-R$ {discountAmount.toFixed(2)}</span>
+                    <span>-R$ {(discountAmount / 100).toFixed(2).replace('.', ',')}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-lg border-t pt-2">
                   <span>Total:</span>
-                  <span>R$ {total.toFixed(2)}</span>
+                  <span>R$ {(total / 100).toFixed(2).replace('.', ',')}</span>
                 </div>
               </div>
 

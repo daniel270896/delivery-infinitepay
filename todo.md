@@ -218,3 +218,21 @@
 - [x] AdminDashboard: modal de detalhes com max-h-[85vh] e grid responsivo
 - [x] OrderConfirmation: rota /catalog corrigida para /
 - [x] AdminLoginButton: botão esquerdo, carrinho direito — sem colisão confirmada
+
+
+## Priorização e Organização de Tarefas (Concluído)
+- [x] Criar arquivo PRIORIDADES.md com lista completa de tarefas
+- [x] Organizar em 3 níveis: Alta, Média, Baixa prioridade
+- [x] Definir roadmap de 4 semanas
+- [x] Incluir checklist de testes finais
+
+
+## Inserção de Produtos Reais (Em Progresso)
+- [x] Corrigir discrepância de valores (centavos vs exibição) — Home, Checkout, OrderConfirmation
+- [x] Criar arquivo CARDAPIO_ESTRUTURADO.json com 70 produtos
+- [x] Adicionar observação sobre torres de batata (2 recheios)
+- [ ] Receber fotos dos produtos
+- [ ] Fazer upload de fotos via manus-upload-file --webdev
+- [ ] Criar script para inserir produtos no banco com URLs das fotos
+- [ ] Testar catálogo com produtos reais
+- [ ] Validar filtro por categoria
