@@ -142,5 +142,8 @@ export async function checkPaymentStatus(payload: {
  * Generates a unique order NSU (order identifier)
  */
 export function generateOrderNSU(): string {
-  return `order-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  // InfinitePay requires numeric-only order_nsu
+  const ts = String(Date.now()).slice(-9);
+  const rand = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+  return ts + rand;
 }

@@ -129,8 +129,9 @@ export const appRouter = router({
           totalAmount += subtotal;
           items.push({
             productId: item.productId,
+            productName: product.name,
             quantity: item.quantity,
-            unitPrice: product.price,
+            unitPrice: product.price, // stored in centavos in DB
             subtotal,
           });
         }
@@ -163,10 +164,11 @@ export const appRouter = router({
         }
 
         // Generate checkout link
+        // InfinitePay expects price in centavos (integer)
         const checkoutItems = items.map((item) => ({
           quantity: item.quantity,
-          price: item.unitPrice,
-          description: `Product ${item.productId}`,
+          price: item.unitPrice, // already in centavos from DB
+          description: item.productName || `Produto ${item.productId}`,
         }));
 
         const appUrl = process.env.APP_URL || "https://eradoxispayment.manus.space";
