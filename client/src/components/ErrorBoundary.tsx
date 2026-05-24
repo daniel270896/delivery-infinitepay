@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AlertTriangle, RotateCcw, ArrowLeft } from "lucide-react";
 import { Component, ReactNode } from "react";
 
 interface Props {
@@ -21,35 +21,79 @@ class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
+  componentDidCatch(error: Error) {
+    console.error("[ErrorBoundary]", error);
+    // Auto-reset after 3 seconds for transient DOM errors
+    if (
+      error.message.includes("insertBefore") ||
+      error.message.includes("removeChild") ||
+      error.message.includes("NotFoundError")
+    ) {
+      setTimeout(() => {
+        this.setState({ hasError: false, error: null });
+      }, 500);
+    }
+  }
+
   render() {
     if (this.state.hasError) {
+      const isTransient =
+        this.state.error?.message.includes("insertBefore") ||
+        this.state.error?.message.includes("removeChild") ||
+        this.state.error?.message.includes("NotFoundError");
+
+      if (isTransient) {
+        // For transient DOM errors, show a brief loading state instead of crash screen
+        return (
+          <div className="flex items-center justify-center min-h-screen bg-slate-900">
+            <div className="flex flex-col items-center gap-4 text-white">
+              <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm text-slate-400">Carregando...</p>
+            </div>
+          </div>
+        );
+      }
+
       return (
-        <div className="flex items-center justify-center min-h-screen p-8 bg-background">
-          <div className="flex flex-col items-center w-full max-w-2xl p-8">
+        <div className="flex items-center justify-center min-h-screen p-8 bg-slate-900">
+          <div className="flex flex-col items-center w-full max-w-md p-8 text-white">
             <AlertTriangle
               size={48}
-              className="text-destructive mb-6 flex-shrink-0"
+              className="text-red-400 mb-6 flex-shrink-0"
             />
 
-            <h2 className="text-xl mb-4">An unexpected error occurred.</h2>
+            <h2 className="text-xl font-bold mb-2 text-center">Ops! Algo deu errado.</h2>
+            <p className="text-slate-400 text-sm text-center mb-6">
+              Ocorreu um erro inesperado. Por favor, tente novamente.
+            </p>
 
-            <div className="p-4 w-full rounded bg-muted overflow-auto mb-6">
-              <pre className="text-sm text-muted-foreground whitespace-break-spaces">
-                {this.state.error?.stack}
-              </pre>
+            <div className="flex gap-3">
+              <button
+                onClick={() => window.history.back()}
+                className={cn(
+                  "flex items-center gap-2 px-4 py-2 rounded-lg",
+                  "bg-slate-700 text-white",
+                  "hover:bg-slate-600 cursor-pointer transition-colors"
+                )}
+              >
+                <ArrowLeft size={16} />
+                Voltar
+              </button>
+              <button
+                onClick={() => {
+                  this.setState({ hasError: false, error: null });
+                  window.location.reload();
+                }}
+                className={cn(
+                  "flex items-center gap-2 px-4 py-2 rounded-lg",
+                  "bg-red-600 text-white",
+                  "hover:bg-red-500 cursor-pointer transition-colors"
+                )}
+              >
+                <RotateCcw size={16} />
+                Recarregar
+              </button>
             </div>
-
-            <button
-              onClick={() => window.location.reload()}
-              className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg",
-                "bg-primary text-primary-foreground",
-                "hover:opacity-90 cursor-pointer"
-              )}
-            >
-              <RotateCcw size={16} />
-              Reload Page
-            </button>
           </div>
         </div>
       );

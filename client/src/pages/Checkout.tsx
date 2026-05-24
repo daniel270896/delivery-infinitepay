@@ -95,7 +95,7 @@ export default function Checkout() {
     toast.loading("Processando seu pedido...");
 
     try {
-      // Create order with cart items
+      // Create order with cart items — wrapped in try/catch to prevent ErrorBoundary crash
       const result = await createOrderMutation.mutateAsync({
         customerName: formData.customerName,
         customerEmail: formData.customerEmail,
@@ -122,11 +122,19 @@ export default function Checkout() {
         toast.error("Erro ao gerar link de pagamento");
         setIsLoading(false);
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Checkout error:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Erro ao processar pedido"
-      );
+      toast.dismiss();
+      // Extract user-friendly message from error
+      let msg = "Erro ao processar pedido. Tente novamente.";
+      if (error instanceof Error) {
+        if (error.message.includes("422") || error.message.includes("Invalid checkout")) {
+          msg = "Erro ao gerar link de pagamento. Verifique os dados e tente novamente.";
+        } else {
+          msg = error.message;
+        }
+      }
+      toast.error(msg);
       setIsLoading(false);
     }
   };
