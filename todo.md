@@ -197,10 +197,10 @@
 - [x] Catálogo mostra foto real do produto quando disponível
 - [x] Adicionar rota /admin/products no App.tsx
 
-## Login Admin Próprio (Em desenvolvimento)
-- [ ] Rota backend: POST /api/admin/login com usuário/senha e retorno de JWT
-- [ ] Variáveis de ambiente ADMIN_USERNAME e ADMIN_PASSWORD
-- [ ] Botão discreto "⚙" no canto inferior direito do site (sempre visível)
-- [ ] Popup de login com campos usuário e senha
-- [ ] Ao autenticar: salvar token em localStorage e revelar botões Gerenciamento/Pedidos
-- [ ] Ao sair: limpar token e ocultar botões admin
+## Login Admin Próprio (Concluído)
+- [x] Rota backend: POST /api/admin/login com usuário/senha e retorno de JWT
+- [x] Variáveis de ambiente ADMIN_USERNAME e ADMIN_PASSWORD
+- [x] Botão discreto "⚙" no canto inferior esquerdo do site (sempre visível)
+- [x] Popup de login com campos usuário e senha
+- [x] Ao autenticar: salvar token em localStorage e revelar botões Gerenciamento/Pedidos
+- [x] Ao sair: limpar token e ocultar botões admin

@@ -1,10 +1,10 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLocation } from "wouter";
 import { ChevronLeft, Eye, Trash2, Clock, CheckCircle, Truck, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
 
 type OrderStatus = "pending" | "paid" | "preparing" | "delivery" | "delivered" | "cancelled";
 
@@ -28,14 +28,14 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
 
 export default function AdminDashboard() {
   const [, navigate] = useLocation();
-  const { user, isAuthenticated, loading } = useAuth();
+  const { isAdminLoggedIn, adminUsername } = useAdminAuth();
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [filterStatus, setFilterStatus] = useState<OrderStatus | "all">("all");
   const [isCancelling, setIsCancelling] = useState(false);
 
   // Fetch orders
   const { data: orders = [] } = trpc.orders.list.useQuery(undefined, {
-    enabled: isAuthenticated && user?.role === "admin",
+    enabled: isAdminLoggedIn,
   });
 
   // Cancel order mutation
@@ -48,24 +48,20 @@ export default function AdminDashboard() {
 
   // Redirect if not admin
   useEffect(() => {
-    if (!loading && (!isAuthenticated || user?.role !== "admin")) {
+    if (!isAdminLoggedIn) {
       navigate("/");
     }
-  }, [isAuthenticated, user?.role, loading, navigate]);
+  }, [isAdminLoggedIn, navigate]);
 
-  if (loading) {
+  if (!isAdminLoggedIn) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p>Carregando...</p>
+          <p>Verificando acesso...</p>
         </div>
       </div>
     );
-  }
-
-  if (!isAuthenticated || user?.role !== "admin") {
-    return null;
   }
 
   return (
@@ -87,7 +83,7 @@ export default function AdminDashboard() {
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-400">Bem-vindo,</p>
-            <p className="font-semibold">{user?.name}</p>
+            <p className="font-semibold">{adminUsername}</p>
           </div>
         </div>
       </div>

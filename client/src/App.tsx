@@ -21,6 +21,7 @@ function Router() {
       <Route path="/order-confirmation" component={OrderConfirmation} />
       <Route path="/order-tracking" component={OrderTracking} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/orders" component={AdminDashboard} />
       <Route path="/admin/products" component={AdminProducts} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
