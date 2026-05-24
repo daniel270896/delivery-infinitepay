@@ -6,8 +6,7 @@ import { z } from "zod";
 import * as db from "./db";
 import { generateCheckoutLink, generateOrderNSU, INFINITEPAY_CONFIG } from "./infinitepay";
 import { sendOrderConfirmationEmail, sendPaymentConfirmationEmail } from "./email";
-import { sendOrderConfirmationWhatsApp, sendOrderNotificationToRestaurant } from "./whatsapp";
-import { sendOrderNotification, sendOrderStatusUpdate, isWhatsAppConnected } from "./whatsapp-baileys";
+import { sendOrderConfirmationWhatsApp, sendOrderNotificationToRestaurant, sendPaymentConfirmationWhatsApp } from "./whatsapp";
 
 export const appRouter = router({
   system: systemRouter,

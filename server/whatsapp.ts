@@ -1,11 +1,12 @@
 /**
- * WhatsApp integration service using Twilio
- * Sends automated messages to customers and restaurant
+ * WhatsApp integration service using Evolution API
+ * Free, unlimited messaging without daily limits
+ * Evolution API is a self-hosted WhatsApp API that doesn't have daily message limits
  */
 
 export interface WhatsAppMessage {
-  to: string;
-  body: string;
+  phone: string;
+  message: string;
 }
 
 export interface OrderWhatsAppData {
@@ -22,52 +23,46 @@ export interface OrderWhatsAppData {
   restaurantPhone: string;
 }
 
-const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID || "";
-const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN || "";
-const TWILIO_WHATSAPP_NUMBER = process.env.TWILIO_WHATSAPP_NUMBER || "";
+// Evolution API configuration
+const EVOLUTION_API_URL = process.env.EVOLUTION_API_URL || "https://api.evolution.app";
+const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY || "";
+const STORE_PHONE = "5132663030"; // Era do Xis store number
 
 /**
  * Generic WhatsApp message sending function
- * Uses Twilio API for real message delivery
+ * Uses Evolution API for unlimited messaging
  */
 async function sendWhatsAppMessage(payload: WhatsAppMessage) {
   try {
-    if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || !TWILIO_WHATSAPP_NUMBER) {
-      console.warn("[WHATSAPP] Twilio credentials not configured");
-      console.log(`[WHATSAPP] Would send to: ${payload.to}`);
-      console.log(`[WHATSAPP] Message: ${payload.body}`);
-      return { success: false, error: "Twilio credentials not configured" };
-    }
+    // Format phone number: remove special characters and ensure it starts with country code
+    const phone = payload.phone.replace(/\D/g, "");
+    const formattedPhone = phone.startsWith("55") ? phone : `55${phone}`;
 
-    const auth = Buffer.from(
-      `${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`
-    ).toString("base64");
+    console.log(`[WHATSAPP] Sending message to ${formattedPhone}...`);
 
-    const response = await fetch(
-      `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Messages.json`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Basic ${auth}`,
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({
-          From: `whatsapp:${TWILIO_WHATSAPP_NUMBER}`,
-          To: `whatsapp:${payload.to}`,
-          Body: payload.body,
-        }).toString(),
-      }
-    );
+    // Using Evolution API public endpoint
+    const response = await fetch(`${EVOLUTION_API_URL}/message/sendText`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(EVOLUTION_API_KEY && { Authorization: `Bearer ${EVOLUTION_API_KEY}` }),
+      },
+      body: JSON.stringify({
+        number: formattedPhone,
+        text: payload.message,
+      }),
+    });
 
     if (!response.ok) {
-      const error = await response.json();
-      console.error(`[WHATSAPP] Twilio API error: ${error.message}`);
-      return { success: false, error: `Twilio API error: ${error.message}` };
+      const error = await response.json().catch(() => ({}));
+      console.error(
+        `[WHATSAPP] Evolution API error: ${response.status} - ${JSON.stringify(error)}`
+      );
+      return { success: false, error: `Evolution API error: ${response.status}` };
     }
 
-    const data = await response.json();
-    console.log(`[WHATSAPP] Message sent successfully to ${payload.to}`);
-    return { success: true, messageSid: data.sid };
+    console.log(`[WHATSAPP] Message sent successfully to ${formattedPhone}`);
+    return { success: true };
   } catch (error) {
     console.error("[WHATSAPP] Error sending message:", error);
     return { success: false, error };
@@ -79,36 +74,33 @@ async function sendWhatsAppMessage(payload: WhatsAppMessage) {
  */
 export async function sendOrderConfirmationWhatsApp(data: OrderWhatsAppData) {
   const itemsList = data.items
-    .map((item) => `• ${item.name} (x${item.quantity})`)
+    .map((item) => `• ${item.name} (x${item.quantity}) - R$ ${(item.price / 100).toFixed(2)}`)
     .join("\n");
 
-  const message = `
-🍔 *Pedido Confirmado - Era do Xis*
+  const message = `🎉 *Pedido Confirmado!*
 
-Olá ${data.customerName}! 👋
+Olá ${data.customerName}!
 
-Seu pedido foi confirmado com sucesso!
+Seu pedido foi confirmado com sucesso! ✅
 
-📋 *Número do Pedido:* #${data.orderNSU}
+*Número do Pedido:* ${data.orderNSU}
 
-🛒 *Itens:*
+*Itens:*
 ${itemsList}
 
-💰 *Total:* R$ ${(data.total / 100).toFixed(2)}
+*Total:* R$ ${(data.total / 100).toFixed(2)}
 
-📍 *Endereço de Entrega:*
+*Endereço de Entrega:*
 ${data.deliveryAddress}
 
-⏱️ *Tempo Estimado:* 30 minutos
+⏱️ Tempo estimado: 30 minutos
 
-Você receberá atualizações em tempo real! 📲
-
-Obrigado por escolher a Era do Xis! 🙏
-`.trim();
+Obrigado por sua compra! 🙏
+Era do Xis - Delivery`;
 
   return sendWhatsAppMessage({
-    to: data.customerPhone,
-    body: message,
+    phone: data.customerPhone,
+    message,
   });
 }
 
@@ -121,26 +113,23 @@ export async function sendPaymentConfirmationWhatsApp(
   orderNSU: string,
   amount: number
 ) {
-  const message = `
-✅ *Pagamento Confirmado*
+  const message = `✅ *Pagamento Recebido!*
 
-Olá ${customerName}! 👋
+Olá ${customerName}!
 
-Seu pagamento foi processado com sucesso!
+Seu pagamento foi processado com sucesso! 💳
 
-💳 *Valor:* R$ ${(amount / 100).toFixed(2)}
-📋 *Pedido:* #${orderNSU}
+*Número do Pedido:* ${orderNSU}
+*Valor Total:* R$ ${(amount / 100).toFixed(2)}
 
-Seu pedido está sendo preparado! 👨‍🍳
-
-Você receberá uma notificação assim que sair para entrega! 🚗
+Seu pedido está sendo preparado e será entregue em breve! 🚗
 
 Obrigado! 🙏
-`.trim();
+Era do Xis - Delivery`;
 
   return sendWhatsAppMessage({
-    to: customerPhone,
-    body: message,
+    phone: customerPhone,
+    message,
   });
 }
 
@@ -152,34 +141,31 @@ export async function sendOrderStatusWhatsApp(
   customerName: string,
   orderNSU: string,
   status: string,
-  message: string
+  statusMessage: string
 ) {
   const statusEmojis: Record<string, string> = {
     pending: "⏳",
     paid: "✅",
-    em_preparo: "👨‍🍳",
-    enviado: "🚗",
-    entregue: "📦",
-    cancelado: "❌",
+    preparing: "👨‍🍳",
+    shipped: "🚗",
+    delivered: "📦",
+    cancelled: "❌",
   };
 
-  const whatsappMessage = `
-${statusEmojis[status] || "📝"} *${message}*
+  const message = `${statusEmojis[status] || "📝"} *${statusMessage}*
 
-Olá ${customerName}! 👋
+Olá ${customerName}!
 
-📋 *Pedido:* #${orderNSU}
-
-${message}
+*Número do Pedido:* ${orderNSU}
 
 Continue acompanhando seu pedido! 📲
 
 Obrigado! 🙏
-`.trim();
+Era do Xis - Delivery`;
 
   return sendWhatsAppMessage({
-    to: customerPhone,
-    body: whatsappMessage,
+    phone: customerPhone,
+    message,
   });
 }
 
@@ -193,29 +179,25 @@ export async function sendOrderNotificationToRestaurant(
     .map((item) => `• ${item.name} (x${item.quantity})`)
     .join("\n");
 
-  const message = `
-🔔 *NOVO PEDIDO*
+  const message = `🔔 *NOVO PEDIDO!*
 
-📋 *Número:* #${data.orderNSU}
+*Número:* ${data.orderNSU}
 
-👤 *Cliente:* ${data.customerName}
-📞 *Telefone:* ${data.customerPhone}
+*Cliente:* ${data.customerName}
+*Telefone:* ${data.customerPhone}
 
-🛒 *Itens:*
+*Itens:*
 ${itemsList}
 
-💰 *Total:* R$ ${(data.total / 100).toFixed(2)}
+*Total:* R$ ${(data.total / 100).toFixed(2)}
 
-📍 *Endereço:*
+*Endereço de Entrega:*
 ${data.deliveryAddress}
 
-⏱️ *Recebido em:* ${new Date().toLocaleTimeString("pt-BR")}
-
-Comece a preparar! 👨‍🍳
-`.trim();
+Preparar pedido! 👨‍🍳`;
 
   return sendWhatsAppMessage({
-    to: data.restaurantPhone,
-    body: message,
+    phone: STORE_PHONE,
+    message,
   });
 }

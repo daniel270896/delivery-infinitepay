@@ -70,9 +70,10 @@ export async function generateCheckoutLink(payload: CheckoutPayload): Promise<Ch
     }
 
     const data = await response.json();
+    console.log("[InfinitePay] Checkout API response:", JSON.stringify(data, null, 2));
     return {
       success: true,
-      checkout_url: data.checkout_url,
+      checkout_url: data.url || data.checkout_url,  // InfinitePay returns 'url', not 'checkout_url'
       slug: data.slug,
     };
   } catch (error) {

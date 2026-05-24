@@ -180,3 +180,9 @@
 - [x] React key props warning no OrderConfirmation - CORRIGIDO (adicionadas key props em map functions)
 - [x] Erro "Product not found" ao criar pedido - CORRIGIDO (atualizado IDs de produtos em Home.tsx de 1-9 para 30001-30009)
 - [x] Pedido criado com sucesso (Order 360001) - TESTADO E VALIDADO
+
+## Melhorias de Notificações (Em Progresso)
+- [ ] Integrar Evolution API para WhatsApp (substituir Twilio)
+- [ ] Usar API de Email do Manus em vez de Resend
+- [ ] Testar fluxo completo com Evolution API
+- [ ] Testar fluxo completo com Email API do Manus

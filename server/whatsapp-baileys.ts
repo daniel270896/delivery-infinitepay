@@ -6,9 +6,23 @@ import path from 'path';
 let sock: any = null;
 let isConnected = false;
 
-interface WhatsAppMessage {
+export interface WhatsAppMessage {
   phone: string;
   message: string;
+}
+
+export interface OrderWhatsAppData {
+  orderNSU: string;
+  customerName: string;
+  customerPhone: string;
+  items: Array<{
+    name: string;
+    quantity: number;
+    price: number;
+  }>;
+  total: number;
+  deliveryAddress: string;
+  restaurantPhone: string;
 }
 
 /**
@@ -82,7 +96,95 @@ export async function sendWhatsAppMessage(phone: string, message: string): Promi
 }
 
 /**
- * Send order notification
+ * Send order confirmation to customer via WhatsApp
+ */
+export async function sendOrderConfirmationWhatsApp(data: OrderWhatsAppData) {
+  const itemsList = data.items
+    .map((item) => `• ${item.name} (x${item.quantity}) - R$ ${(item.price / 100).toFixed(2)}`)
+    .join('\n');
+
+  const message = `🎉 *Pedido Confirmado!*
+
+Olá ${data.customerName}!
+
+Seu pedido foi confirmado com sucesso! ✅
+
+*Número do Pedido:* ${data.orderNSU}
+
+*Itens:*
+${itemsList}
+
+*Total:* R$ ${(data.total / 100).toFixed(2)}
+
+*Endereço de Entrega:*
+${data.deliveryAddress}
+
+⏱️ Tempo estimado: 30 minutos
+
+Obrigado por sua compra! 🙏
+Era do Xis - Delivery`;
+
+  return sendWhatsAppMessage(data.customerPhone, message);
+}
+
+/**
+ * Send payment confirmation to customer via WhatsApp
+ */
+export async function sendPaymentConfirmationWhatsApp(
+  customerPhone: string,
+  customerName: string,
+  orderNSU: string,
+  amount: number
+) {
+  const message = `✅ *Pagamento Recebido!*
+
+Olá ${customerName}!
+
+Seu pagamento foi processado com sucesso! 💳
+
+*Número do Pedido:* ${orderNSU}
+*Valor Total:* R$ ${(amount / 100).toFixed(2)}
+
+Seu pedido está sendo preparado e será entregue em breve! 🚗
+
+Obrigado! 🙏
+Era do Xis - Delivery`;
+
+  return sendWhatsAppMessage(customerPhone, message);
+}
+
+/**
+ * Send new order notification to restaurant via WhatsApp
+ */
+export async function sendOrderNotificationToRestaurant(
+  data: OrderWhatsAppData
+) {
+  const itemsList = data.items
+    .map((item) => `• ${item.name} (x${item.quantity})`)
+    .join('\n');
+
+  const message = `🔔 *NOVO PEDIDO!*
+
+*Número:* ${data.orderNSU}
+
+*Cliente:* ${data.customerName}
+*Telefone:* ${data.customerPhone}
+
+*Itens:*
+${itemsList}
+
+*Total:* R$ ${(data.total / 100).toFixed(2)}
+
+*Endereço de Entrega:*
+${data.deliveryAddress}
+
+Preparar pedido! 👨‍🍳`;
+
+  return sendWhatsAppMessage(data.restaurantPhone, message);
+}
+
+/**
+ * Send order notification (legacy function)
  */
 export async function sendOrderNotification(
   restaurantPhone: string,
@@ -120,7 +222,40 @@ Confirme o recebimento! ✅`;
 }
 
 /**
- * Send order status update to customer
+ * Send order status update to customer via WhatsApp
+ */
+export async function sendOrderStatusUpdateWhatsApp(
+  customerPhone: string,
+  customerName: string,
+  orderNSU: string,
+  status: string,
+  statusMessage: string
+) {
+  const statusEmojis: Record<string, string> = {
+    pending: '⏳',
+    paid: '✅',
+    preparing: '👨‍🍳',
+    shipped: '🚗',
+    delivered: '📦',
+    cancelled: '❌',
+  };
+
+  const message = `${statusEmojis[status] || '📝'} *${statusMessage}*
+
+Olá ${customerName}!
+
+*Número do Pedido:* ${orderNSU}
+
+Continue acompanhando seu pedido! 📲
+
+Obrigado! 🙏
+Era do Xis - Delivery`;
+
+  return sendWhatsAppMessage(customerPhone, message);
+}
+
+/**
+ * Send order status update to customer (legacy function)
  */
 export async function sendOrderStatusUpdate(
   customerPhone: string,

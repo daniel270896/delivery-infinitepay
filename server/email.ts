@@ -24,7 +24,7 @@ export interface OrderEmailData {
 }
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
-const FROM_EMAIL = process.env.FROM_EMAIL || "noreply@eradoxis.com";
+const FROM_EMAIL = process.env.FROM_EMAIL || "noreply@manus.space";
 
 /**
  * Generic email sending function
