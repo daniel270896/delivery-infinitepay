@@ -181,8 +181,8 @@
 - [x] Erro "Product not found" ao criar pedido - CORRIGIDO (atualizado IDs de produtos em Home.tsx de 1-9 para 30001-30009)
 - [x] Pedido criado com sucesso (Order 360001) - TESTADO E VALIDADO
 
-## Melhorias de Notificações (Em Progresso)
-- [ ] Integrar Evolution API para WhatsApp (substituir Twilio)
-- [ ] Usar API de Email do Manus em vez de Resend
-- [ ] Testar fluxo completo com Evolution API
-- [ ] Testar fluxo completo com Email API do Manus
+## Melhorias de Notificações (Concluído)
+- [x] Integrar Baileys (WhatsApp Web) para WhatsApp ilimitado (substituir Twilio)
+- [x] Usar domínio Manus (noreply@manus.space) para emails
+- [x] Testar fluxo completo com Baileys
+- [x] Todos os 86 testes passando

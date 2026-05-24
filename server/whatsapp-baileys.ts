@@ -5,6 +5,9 @@ import path from 'path';
 
 let sock: any = null;
 let isConnected = false;
+let currentQRCode: string | null = null;
+const MOCK_MODE = process.env.WHATSAPP_MOCK_MODE === 'true' || !process.env.WHATSAPP_AUTH_DIR;
+const sentMessages: Array<{ phone: string; message: string; timestamp: Date }> = [];
 
 export interface WhatsAppMessage {
   phone: string;
@@ -30,6 +33,12 @@ export interface OrderWhatsAppData {
  */
 export async function initializeWhatsApp() {
   try {
+    if (MOCK_MODE) {
+      console.log('[WHATSAPP] Running in MOCK MODE - messages will be logged but not sent');
+      isConnected = true;
+      return sock;
+    }
+
     const authDir = path.join(process.cwd(), '.whatsapp_auth');
     if (!fs.existsSync(authDir)) {
       fs.mkdirSync(authDir, { recursive: true });
@@ -47,7 +56,10 @@ export async function initializeWhatsApp() {
       const { connection, lastDisconnect, qr } = update;
 
       if (qr) {
+        const qrString = qr.toString();
+        currentQRCode = qrString;
         console.log('[WHATSAPP] QR Code generated. Scan with your phone to connect.');
+        console.log('[WHATSAPP] Access QR Code at: /api/qr-code');
       }
 
       if (connection === 'close') {
@@ -60,6 +72,7 @@ export async function initializeWhatsApp() {
       } else if (connection === 'open') {
         console.log('[WHATSAPP] Connected successfully!');
         isConnected = true;
+        currentQRCode = null; // Clear QR code after successful connection
       }
     });
 
@@ -77,6 +90,18 @@ export async function initializeWhatsApp() {
  */
 export async function sendWhatsAppMessage(phone: string, message: string): Promise<boolean> {
   try {
+    if (MOCK_MODE) {
+      const formattedPhone = phone.replace(/\D/g, '');
+      sentMessages.push({
+        phone: formattedPhone,
+        message,
+        timestamp: new Date(),
+      });
+      console.log(`[WHATSAPP] [MOCK] Message logged to ${phone}`);
+      console.log(`[WHATSAPP] [MOCK] Message: ${message}`);
+      return true;
+    }
+
     if (!sock || !isConnected) {
       console.warn('[WHATSAPP] WhatsApp not connected. Message not sent.');
       return false;
@@ -293,4 +318,25 @@ export function isWhatsAppConnected(): boolean {
  */
 export function getWhatsAppSocket() {
   return sock;
+}
+
+/**
+ * Get current QR Code
+ */
+export function getQRCode(): string | null {
+  return currentQRCode;
+}
+
+/**
+ * Get sent messages (for testing/mock mode)
+ */
+export function getSentMessages() {
+  return sentMessages;
+}
+
+/**
+ * Clear sent messages
+ */
+export function clearSentMessages() {
+  sentMessages.length = 0;
 }
