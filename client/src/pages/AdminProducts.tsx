@@ -206,25 +206,26 @@ export default function AdminProducts() {
     <div className="min-h-screen bg-slate-900 text-white">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-700">
-        <div className="container flex items-center justify-between h-16">
-          <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="gap-2 text-slate-300">
+        <div className="container flex items-center justify-between h-16 gap-2">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="gap-1 sm:gap-2 text-slate-300 px-2 sm:px-3">
             <ArrowLeft className="w-4 h-4" />
-            Voltar ao site
+            <span className="hidden sm:inline">Voltar ao site</span>
           </Button>
-          <h1 className="text-xl font-bold text-red-500 flex items-center gap-2">
+          <h1 className="text-base sm:text-xl font-bold text-red-500 flex items-center gap-2">
             <Package className="w-5 h-5" />
-            Gerenciar Produtos
+            <span className="hidden xs:inline">Gerenciar </span>Produtos
           </h1>
-          <Button onClick={openCreate} className="bg-red-600 hover:bg-red-700 gap-2">
+          <Button onClick={openCreate} className="bg-red-600 hover:bg-red-700 gap-1 sm:gap-2 px-2 sm:px-4">
             <Plus className="w-4 h-4" />
-            Novo Produto
+            <span className="hidden sm:inline">Novo Produto</span>
+            <span className="sm:hidden">Novo</span>
           </Button>
         </div>
       </header>
 
       <div className="container max-w-6xl mx-auto py-8 px-4">
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <Card className="bg-slate-800 border-slate-700 p-4 text-center">
             <p className="text-3xl font-bold text-white">{products?.length ?? 0}</p>
             <p className="text-slate-400 text-sm mt-1">Total de Produtos</p>
@@ -284,7 +285,7 @@ export default function AdminProducts() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                   <Button
                     size="sm"
                     variant="ghost"

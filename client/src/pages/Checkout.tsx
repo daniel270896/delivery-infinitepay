@@ -147,7 +147,7 @@ export default function Checkout() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => navigate("/catalog")}
+            onClick={() => navigate("/")}
             className="gap-2"
           >
             <ArrowLeft className="w-4 h-4" />

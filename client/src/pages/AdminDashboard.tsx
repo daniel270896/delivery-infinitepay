@@ -67,29 +67,29 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-black text-white">
       {/* Header */}
-      <div className="bg-gray-900 border-b border-gray-800 p-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <div className="bg-gray-900 border-b border-gray-800 p-4 sm:p-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-4">
             <button
               onClick={() => navigate("/")}
-              className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-800 rounded-lg transition-colors flex-shrink-0"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold">Dashboard Admin</h1>
-              <p className="text-gray-400">Gerenciar pedidos</p>
+              <h1 className="text-xl sm:text-3xl font-bold">Dashboard Admin</h1>
+              <p className="text-gray-400 text-xs sm:text-sm">Gerenciar pedidos</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-sm text-gray-400">Bem-vindo,</p>
-            <p className="font-semibold">{adminUsername}</p>
+            <p className="text-xs sm:text-sm text-gray-400">Bem-vindo,</p>
+            <p className="text-sm sm:text-base font-semibold">{adminUsername}</p>
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6">
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           <Card className="bg-gray-900 border-gray-800 p-6">
@@ -200,7 +200,7 @@ export default function AdminDashboard() {
       {/* Order Detail Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-          <Card className="bg-gray-900 border-gray-800 max-w-2xl w-full max-h-96 overflow-y-auto">
+          <Card className="bg-gray-900 border-gray-800 max-w-2xl w-full max-h-[85vh] overflow-y-auto">
             <div className="p-6 space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold">Detalhes do Pedido</h2>
@@ -213,7 +213,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* Order Info */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <p className="text-gray-400 text-sm">NSU</p>
                   <p className="font-mono font-semibold">{selectedOrder.orderNSU}</p>

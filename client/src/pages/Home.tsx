@@ -206,7 +206,7 @@ export default function Home() {
 
           {/* Título principal */}
           <h1
-            className="text-7xl font-black mb-6"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-6"
             style={{ color: SITE_CONFIG.colors.textLight }}
           >
             {SITE_CONFIG.name}
@@ -234,7 +234,7 @@ export default function Home() {
               const element = document.getElementById('cardapio');
               element?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="px-10 py-4 text-lg font-bold rounded-full uppercase transition-all hover:scale-105 active:scale-95"
+            className="px-8 py-3 sm:px-10 sm:py-4 text-base sm:text-lg font-bold rounded-full uppercase transition-all hover:scale-105 active:scale-95"
             style={{
               backgroundColor: SITE_CONFIG.colors.primary,
               color: SITE_CONFIG.colors.textLight,
@@ -311,7 +311,7 @@ export default function Home() {
               {/* Produtos em grid 2 colunas */}
               {categories.map((category) => (
                 <TabsContent key={category} value={category}>
-                  <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                     {productsByCategory[category]?.map((product: any) => (
                       <div
                         key={product.id}
@@ -407,7 +407,7 @@ export default function Home() {
       {/* CARRINHO FLUTUANTE */}
       <button
         onClick={() => setIsCartOpen(true)}
-        className="fixed bottom-8 right-8 w-16 h-16 rounded-full flex items-center justify-center text-white font-bold shadow-lg transition-all hover:scale-110 active:scale-95 z-40"
+        className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white font-bold shadow-lg transition-all hover:scale-110 active:scale-95 z-40"
         style={{ backgroundColor: SITE_CONFIG.colors.primary }}
       >
         <ShoppingCart size={24} />
@@ -428,7 +428,7 @@ export default function Home() {
             <DrawerTitle>Seu Carrinho</DrawerTitle>
           </DrawerHeader>
 
-          <div className="p-6 max-h-96 overflow-y-auto">
+          <div className="p-4 sm:p-6 max-h-[50vh] sm:max-h-96 overflow-y-auto">
             {cart.length === 0 ? (
               <p className="text-center text-gray-500">Carrinho vazio</p>
             ) : (
@@ -468,7 +468,7 @@ export default function Home() {
 
           {/* Cupom */}
           {cart.length > 0 && (
-            <div className="p-6 border-t space-y-4">
+            <div className="p-4 sm:p-6 border-t space-y-4">
               <div className="flex gap-2">
                 <Input
                   placeholder="Código do cupom"

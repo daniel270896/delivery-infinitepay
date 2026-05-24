@@ -330,7 +330,7 @@ export default function OrderConfirmation() {
             Voltar ao Início
           </Button>
           <Button
-            onClick={() => navigate("/catalog")}
+            onClick={() => navigate("/")}
             variant="outline"
             className="w-full gap-2"
           >

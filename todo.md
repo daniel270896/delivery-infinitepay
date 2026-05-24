@@ -204,3 +204,17 @@
 - [x] Popup de login com campos usuário e senha
 - [x] Ao autenticar: salvar token em localStorage e revelar botões Gerenciamento/Pedidos
 - [x] Ao sair: limpar token e ocultar botões admin
+
+## Correções de Responsividade (Concluído)
+- [x] Home: título responsivo (text-4xl sm:text-5xl md:text-6xl lg:text-7xl)
+- [x] Home: grid de produtos responsivo (grid-cols-1 sm:grid-cols-2 lg:grid-cols-3)
+- [x] Home: carrinho flutuante responsivo (bottom-6 right-6 sm:bottom-8 sm:right-8)
+- [x] Home: drawer do carrinho com max-h responsivo
+- [x] Checkout: rota /catalog corrigida para /
+- [x] AdminProducts: stats grid responsivo (grid-cols-1 sm:grid-cols-3)
+- [x] AdminProducts: header responsivo (texto oculto em mobile, botões compactos)
+- [x] AdminProducts: botões de ação com gap responsivo
+- [x] AdminDashboard: header responsivo (texto menor em mobile)
+- [x] AdminDashboard: modal de detalhes com max-h-[85vh] e grid responsivo
+- [x] OrderConfirmation: rota /catalog corrigida para /
+- [x] AdminLoginButton: botão esquerdo, carrinho direito — sem colisão confirmada
