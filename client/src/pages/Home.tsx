@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ShoppingCart, MapPin, Phone, Lock, Truck, Wallet, Settings } from 'lucide-react';
+import { ShoppingCart, MapPin, Phone, Lock, CreditCard, Smartphone, ChevronRight, Sparkles, Star, Clock, Flame } from 'lucide-react';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
@@ -11,52 +11,21 @@ import { useAnimations } from '@/hooks/useAnimations';
 import { trpc } from '@/lib/trpc';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Configuração do site
+// Configuracao do site - Design Premium Dark Mode
 const SITE_CONFIG = {
   name: 'Era do Xis',
   tagline: 'Smash Burger na Chapa',
-  description: 'Combos caprichados feitos na hora. Ingredientes frescos, sabor incomparável.',
+  description: 'Combos caprichados feitos na hora. Ingredientes frescos, sabor incomparavel.',
   delivery: 'Delivery em 30 minutos!',
   location: 'CAVALHADA - PORTO ALEGRE, RS',
   whatsapp: '51999999999',
-  colors: {
-    primary: '#D32F2F',
-    primaryLight: '#FF6659',
-    accent: '#FFC107',
-    secondary: '#5D4037',
-    darkBg: '#212121',
-    cardBg: '#2d2d2d',
-    textLight: '#ffffff',
-    textMuted: '#b3b3b3',
-  },
-};
-
-// Produtos por categoria
-const PRODUCTS = {
-  'Xis Clássicos': [
-    { id: 30001, name: 'Xis Clássico', price: 28.90, description: 'Hamburguém de carne, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
-    { id: 30002, name: 'Xis Especial', price: 32.90, description: 'Dois hambúrgueres 150g cada, corações na chapa, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
-    { id: 30003, name: 'Strogonoff de Filé', price: 35.90, description: 'Tiras de filé ou frango em cubos, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela e ovo' },
-  ],
-  'Hambúrguer': [
-    { id: 30004, name: 'Pão Brioche', price: 24.90, description: 'Hambúrguer artesanal, queijo mozzarela da casa, ketchup, maionese e molho barbecue' },
-    { id: 30005, name: 'Pão Brioche Clássico', price: 28.90, description: 'Pão Brioche, hambúrguer artesanal, bacon 60g, cheddar cremoso, maionese da casa, ketchup e molho barbecue' },
-  ],
-  'Dogs': [
-    { id: 30006, name: 'Pão d\'água 27cm', price: 18.90, description: 'Duas salsichas, maionese batata palha, alface, tomate, queijo mozzarela' },
-    { id: 30007, name: 'Pão d\'água 27cm Especial', price: 22.90, description: 'Duas salsichas, maionese batata palha, alface, tomate, queijo mozzarela' },
-  ],
-  'Baurus': [
-    { id: 30008, name: 'Pão d\'água (cervejinha)', price: 25.90, description: 'Bife de filé ou frango em cubos, pão de água (cervejinha), maionese, milho, ervilha, alface, tomate, queijo mozzarela' },
-    { id: 30009, name: 'Batatas Rústicas Premium', price: 18.90, description: 'Porção grande com sal' },
-  ],
 };
 
 const PAYMENT_METHODS = [
-  { name: 'VISA', icon: '💳' },
-  { name: 'Mastercard', icon: '💳' },
-  { name: 'ELO', icon: '💳' },
-  { name: 'American Express', icon: '💳' },
+  { name: 'VISA', icon: CreditCard },
+  { name: 'Mastercard', icon: CreditCard },
+  { name: 'PIX', icon: Smartphone },
+  { name: 'ELO', icon: CreditCard },
 ];
 
 interface CartItem {
@@ -67,13 +36,11 @@ interface CartItem {
 }
 
 export default function Home() {
-  // Inicializar animações GSAP
   useAnimations();
 
   const { user } = useAuth();
   const [, navigate] = useLocation();
 
-  // Carregar produtos do banco de dados
   const { data: dbProducts, isLoading: productsLoading } = trpc.products.list.useQuery();
 
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -83,9 +50,8 @@ export default function Home() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [coupon, setCoupon] = useState('');
   const [discount, setDiscount] = useState(0);
-  const [selectedCategory, setSelectedCategory] = useState('Xis Clássicos');
+  const [selectedCategory, setSelectedCategory] = useState('Xis Classicos');
 
-  // Agrupar produtos do banco por categoria
   const productsByCategory = dbProducts?.reduce((acc: Record<string, any[]>, product) => {
     const cat = product.category ?? 'Outros';
     if (!acc[cat]) acc[cat] = [];
@@ -95,7 +61,6 @@ export default function Home() {
 
   const categories = Object.keys(productsByCategory);
 
-  // Atualizar categoria selecionada quando produtos carregam
   const [categoryInitialized, setCategoryInitialized] = useState(false);
   useEffect(() => {
     if (!categoryInitialized && categories.length > 0) {
@@ -104,12 +69,10 @@ export default function Home() {
     }
   }, [categories, categoryInitialized]);
 
-  // Salvar carrinho no localStorage
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
 
-  // Adicionar item ao carrinho
   const addToCart = (product: any) => {
     setCart((prev) => {
       const existing = prev.find((item) => item.productId === product.id);
@@ -123,12 +86,10 @@ export default function Home() {
     toast.success(`${product.name} adicionado ao carrinho!`);
   };
 
-  // Remover item do carrinho
   const removeFromCart = (productId: number) => {
     setCart((prev) => prev.filter((item) => item.productId !== productId));
   };
 
-  // Atualizar quantidade
   const updateQuantity = (productId: number, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(productId);
@@ -139,22 +100,19 @@ export default function Home() {
     );
   };
 
-  // Aplicar cupom
   const applyCoupon = () => {
     if (coupon.toLowerCase() === 'desconto10') {
       setDiscount(0.1);
       toast.success('Cupom aplicado! 10% de desconto');
     } else {
-      toast.error('Cupom inválido');
+      toast.error('Cupom invalido');
     }
   };
 
-  // Calcular totais
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const discountAmount = subtotal * discount;
   const total = subtotal - discountAmount;
 
-  // Ir para checkout
   const goToCheckout = () => {
     if (cart.length === 0) {
       toast.error('Carrinho vazio');
@@ -164,200 +122,197 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}>
-      {/* Botões admin agora gerenciados pelo AdminLoginButton (componente global) */}
-      {/* HERO SECTION - Exatamente como no vídeo */}
-      <section
-        className="hero-section relative min-h-screen flex items-center justify-center text-center overflow-hidden"
-        style={{
-          backgroundImage: 'url(https://storage.googleapis.com/cdn-jim-app-assets-production/bg-images/daniel-gomes-145/f73fa5321b1f.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        {/* Overlay escuro semi-transparente */}
-        <div
-          className="absolute inset-0"
+    <div className="min-h-screen bg-[#0A0A0A]">
+      {/* HERO SECTION - Premium Dark Design */}
+      <section className="hero-section relative min-h-screen flex items-center justify-center text-center overflow-hidden">
+        {/* Background Image with Overlay */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
           style={{
-            background: 'rgba(0, 0, 0, 0.4)',
+            backgroundImage: 'url(https://storage.googleapis.com/cdn-jim-app-assets-production/bg-images/daniel-gomes-145/f73fa5321b1f.jpg)',
           }}
         />
+        {/* Premium Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-[#0A0A0A]" />
+        
+        {/* Subtle Glow Effects */}
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-red-600/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-[100px] pointer-events-none" />
 
-        {/* Conteúdo do Hero */}
-        <div className="hero-content relative z-10 max-w-2xl px-4">
-          {/* Badge com ícone */}
-          <div
-            className="badge inline-block mb-6 px-4 py-2 rounded-full text-sm font-semibold"
-            style={{
-              background: 'rgba(76, 175, 80, 0.8)',
-              color: SITE_CONFIG.colors.textLight,
-            }}
-          >
-            🔥 Especialidade da Casa
+        {/* Hero Content */}
+        <div className="hero-content relative z-10 max-w-3xl px-6">
+          {/* Premium Badge */}
+          <div className="inline-flex items-center gap-2 mb-8 px-5 py-2.5 rounded-full bg-gradient-to-r from-red-600/20 to-amber-500/20 border border-red-500/30 backdrop-blur-sm">
+            <Flame className="w-4 h-4 text-red-500" />
+            <span className="text-sm font-medium text-white/90">Especialidade da Casa</span>
           </div>
 
-          {/* Subtítulo */}
-          <p
-            className="text-lg mb-3 font-light"
-            style={{ color: SITE_CONFIG.colors.textLight }}
-          >
-            Burger artesanal & rápido
+          {/* Tagline */}
+          <p className="text-lg md:text-xl mb-4 font-light tracking-wide text-white/70">
+            Burger artesanal & rapido
           </p>
 
-          {/* Título principal */}
-          <h1
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-6"
-            style={{ color: SITE_CONFIG.colors.textLight }}
-          >
-            {SITE_CONFIG.name}
+          {/* Main Title with Gradient */}
+          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-6 tracking-tight">
+            <span className="text-white">{SITE_CONFIG.name.split(' ')[0]}</span>{' '}
+            <span className="text-gradient-primary">{SITE_CONFIG.name.split(' ').slice(1).join(' ')}</span>
           </h1>
 
-          {/* Descrição */}
-          <p
-            className="text-lg mb-8 max-w-xl mx-auto leading-relaxed"
-            style={{ color: SITE_CONFIG.colors.textLight }}
-          >
+          {/* Description */}
+          <p className="text-lg md:text-xl mb-8 max-w-xl mx-auto leading-relaxed text-white/60">
             {SITE_CONFIG.description}
           </p>
 
-          {/* Entrega */}
-          <p
-            className="text-base mb-8 font-semibold"
-            style={{ color: SITE_CONFIG.colors.accent }}
-          >
-            ⏱️ {SITE_CONFIG.delivery}
-          </p>
+          {/* Delivery Badge */}
+          <div className="inline-flex items-center gap-2 mb-10 text-amber-400 font-semibold">
+            <Clock className="w-5 h-5" />
+            <span>{SITE_CONFIG.delivery}</span>
+          </div>
 
-          {/* Botão CTA */}
-          <Button
-            onClick={() => {
-              const element = document.getElementById('cardapio');
-              element?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="px-8 py-3 sm:px-10 sm:py-4 text-base sm:text-lg font-bold rounded-full uppercase transition-all hover:scale-105 active:scale-95"
-            style={{
-              backgroundColor: SITE_CONFIG.colors.primary,
-              color: SITE_CONFIG.colors.textLight,
-            }}
-          >
-            Pedir Delivery
-          </Button>
-        </div>
-      </section>
-
-      {/* PAGAMENTO SEGURO SECTION */}
-      <section
-        className="py-16 px-4"
-        style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}
-      >
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <Lock size={24} style={{ color: SITE_CONFIG.colors.primary }} />
-            <h2
-              className="text-2xl font-bold uppercase tracking-widest"
-              style={{ color: SITE_CONFIG.colors.textLight }}
+          {/* CTA Button */}
+          <div>
+            <Button
+              onClick={() => {
+                const element = document.getElementById('cardapio');
+                element?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="px-10 py-6 text-lg font-bold rounded-full uppercase tracking-wide transition-all duration-300 hover:scale-105 active:scale-95 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white shadow-lg shadow-red-600/30 border-0"
             >
-              Pagamento Seguro
-            </h2>
+              <span>Ver Cardapio</span>
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </Button>
           </div>
+        </div>
 
-          <div className="flex items-center justify-center gap-8 flex-wrap">
-            {PAYMENT_METHODS.map((method) => (
-              <div key={method.name} className="text-4xl">
-                {method.icon}
-              </div>
-            ))}
+        {/* Scroll Indicator */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+          <div className="w-6 h-10 rounded-full border-2 border-white/30 flex items-start justify-center p-2">
+            <div className="w-1 h-2 bg-white/50 rounded-full animate-pulse" />
           </div>
         </div>
       </section>
 
-      {/* CATÁLOGO SECTION */}
-      <section
-        id="cardapio"
-        className="py-20 px-4"
-        style={{ backgroundColor: '#1a1a1a' }}
-      >
-        <div className="max-w-6xl mx-auto">
-          {/* Título em vermelho */}
-          <h2
-            className="text-4xl font-bold mb-12 uppercase tracking-widest"
-            style={{ color: SITE_CONFIG.colors.primary }}
-          >
-            Catálogo
-          </h2>
+      {/* PAGAMENTO SEGURO - Glass Card Design */}
+      <section className="py-20 px-4 bg-[#0A0A0A]">
+        <div className="max-w-5xl mx-auto">
+          <div className="glass-card rounded-3xl p-8 md:p-12">
+            <div className="flex items-center justify-center gap-3 mb-8">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-red-600/20 to-red-600/5 border border-red-500/20">
+                <Lock className="w-6 h-6 text-red-500" />
+              </div>
+              <h2 className="text-xl md:text-2xl font-bold uppercase tracking-widest text-white">
+                Pagamento Seguro
+              </h2>
+            </div>
 
-          {/* Abas de categorias */}
+            <div className="flex items-center justify-center gap-6 md:gap-10 flex-wrap">
+              {PAYMENT_METHODS.map((method) => (
+                <div 
+                  key={method.name} 
+                  className="flex flex-col items-center gap-2 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
+                >
+                  <method.icon className="w-8 h-8 text-white/70" />
+                  <span className="text-xs text-white/50 font-medium">{method.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CATALOGO SECTION - Premium Grid */}
+      <section id="cardapio" className="py-24 px-4 bg-gradient-to-b from-[#0A0A0A] to-[#0F0F0F]">
+        <div className="max-w-7xl mx-auto">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 mb-4 px-4 py-2 rounded-full bg-red-600/10 border border-red-500/20">
+              <Sparkles className="w-4 h-4 text-red-500" />
+              <span className="text-sm font-medium text-red-400">Nosso Menu</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-black mb-4 text-white">
+              Catalogo
+            </h2>
+            <p className="text-white/50 max-w-md mx-auto">
+              Escolha entre nossos deliciosos lanches preparados com ingredientes frescos
+            </p>
+          </div>
+
+          {/* Products */}
           {productsLoading ? (
-            <div className="grid grid-cols-2 gap-6">
-              {[1,2,3,4].map(i => (
-                <Skeleton key={i} className="h-64 rounded-2xl bg-slate-700" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1,2,3,4,5,6].map(i => (
+                <Skeleton key={i} className="h-80 rounded-2xl bg-white/5" />
               ))}
             </div>
           ) : categories.length === 0 ? (
-            <p className="text-center py-12" style={{ color: SITE_CONFIG.colors.textMuted }}>Nenhum produto disponível no momento.</p>
+            <p className="text-center py-12 text-white/50">Nenhum produto disponivel no momento.</p>
           ) : (
             <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-              <TabsList
-                className="mb-12 w-full flex flex-wrap gap-1 h-auto"
-                style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
-              >
+              <TabsList className="mb-12 w-full flex flex-wrap gap-2 h-auto bg-transparent p-0 justify-center">
                 {categories.map((category, index) => (
-                  <TabsTrigger key={`category-${index}`} value={category} className="text-sm md:text-base flex-1 min-w-fit">
+                  <TabsTrigger 
+                    key={`category-${index}`} 
+                    value={category} 
+                    className="px-6 py-3 rounded-full text-sm font-medium transition-all data-[state=active]:bg-red-600 data-[state=active]:text-white data-[state=inactive]:bg-white/5 data-[state=inactive]:text-white/60 data-[state=inactive]:hover:bg-white/10 border-0"
+                  >
                     {category}
                   </TabsTrigger>
                 ))}
               </TabsList>
 
-              {/* Produtos em grid 2 colunas */}
               {categories.map((category) => (
                 <TabsContent key={category} value={category}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {productsByCategory[category]?.map((product: any) => (
                       <div
                         key={product.id}
                         data-product-card
-                        className="rounded-2xl overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1"
-                        style={{ backgroundColor: SITE_CONFIG.colors.cardBg }}
+                        className="group glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col transition-all duration-300"
                       >
-                        {/* Imagem do produto */}
-                        <div
-                          className="w-full h-40 md:h-48 flex items-center justify-center overflow-hidden"
-                          style={{ backgroundColor: SITE_CONFIG.colors.darkBg }}
-                        >
+                        {/* Product Image */}
+                        <div className="relative w-full h-48 md:h-56 bg-gradient-to-br from-[#1A1A1A] to-[#0F0F0F] overflow-hidden">
                           {product.imageUrl ? (
-                            <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+                            <img 
+                              src={product.imageUrl} 
+                              alt={product.name} 
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                            />
                           ) : (
-                            <span className="text-5xl md:text-6xl">🍔</span>
+                            <div className="w-full h-full flex items-center justify-center">
+                              <span className="text-6xl">🍔</span>
+                            </div>
                           )}
+                          {/* Overlay gradient */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                         </div>
 
-                        {/* Informações */}
-                        <div className="p-4 md:p-5 flex flex-col flex-grow">
-                          <h3
-                            className="text-base md:text-lg font-bold mb-2"
-                            style={{ color: SITE_CONFIG.colors.textLight }}
-                          >
-                            {product.name}
-                          </h3>
-                          <p
-                            className="text-xs md:text-sm mb-4 flex-grow line-clamp-2"
-                            style={{ color: SITE_CONFIG.colors.textMuted }}
-                          >
+                        {/* Product Info */}
+                        <div className="p-5 md:p-6 flex flex-col flex-grow">
+                          <div className="flex items-start justify-between gap-3 mb-3">
+                            <h3 className="text-lg font-bold text-white line-clamp-2">
+                              {product.name}
+                            </h3>
+                            <div className="flex items-center gap-1 text-amber-400">
+                              <Star className="w-4 h-4 fill-current" />
+                              <span className="text-sm font-medium">4.8</span>
+                            </div>
+                          </div>
+                          
+                          <p className="text-sm text-white/50 mb-4 flex-grow line-clamp-2">
                             {product.description}
                           </p>
 
-                          {/* Preço e botão */}
-                          <div className="flex justify-between items-center">
-                            <span
-                              className="text-lg md:text-2xl font-bold"
-                              style={{ color: SITE_CONFIG.colors.accent }}
-                            >
-                              R$ {(product.price / 100).toFixed(2).replace('.', ',')}
-                            </span>
+                          {/* Price and Add Button */}
+                          <div className="flex justify-between items-center pt-4 border-t border-white/10">
+                            <div>
+                              <span className="text-xs text-white/40 block">A partir de</span>
+                              <span className="text-2xl font-black text-gradient-primary">
+                                R$ {(product.price / 100).toFixed(2).replace('.', ',')}
+                              </span>
+                            </div>
                             <button
                               onClick={() => addToCart(product)}
-                              className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold transition-all hover:scale-110 active:scale-95"
-                              style={{ backgroundColor: SITE_CONFIG.colors.primary }}
+                              className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold transition-all duration-300 hover:scale-110 active:scale-95 bg-gradient-to-r from-red-600 to-red-700 shadow-lg shadow-red-600/30"
                             >
                               +
                             </button>
@@ -373,91 +328,91 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer
-        className="py-12 px-4 text-center border-t-2"
-        style={{
-          background: `linear-gradient(135deg, rgba(93,64,55,0.95) 0%, rgba(62,39,35,1) 100%)`,
-          borderTopColor: SITE_CONFIG.colors.primary,
-        }}
-      >
-        <h2
-          className="text-2xl font-bold mb-4"
-          style={{ color: SITE_CONFIG.colors.textLight }}
-        >
-          {SITE_CONFIG.name}
-        </h2>
-        <div className="flex items-center justify-center gap-2 mb-6" style={{ color: SITE_CONFIG.colors.textMuted }}>
-          <MapPin size={20} />
-          <span>{SITE_CONFIG.location}</span>
+      {/* FOOTER - Premium Dark */}
+      <footer className="py-16 px-4 bg-[#0A0A0A] border-t border-white/5">
+        <div className="max-w-5xl mx-auto text-center">
+          <h2 className="text-3xl font-black mb-2 text-white">
+            {SITE_CONFIG.name}
+          </h2>
+          <p className="text-sm text-white/30 mb-6">{SITE_CONFIG.tagline}</p>
+          
+          <div className="flex items-center justify-center gap-2 mb-8 text-white/50">
+            <MapPin className="w-5 h-5 text-red-500" />
+            <span>{SITE_CONFIG.location}</span>
+          </div>
+          
+          <Button
+            onClick={() => window.open(`https://wa.me/${SITE_CONFIG.whatsapp}`, '_blank')}
+            className="px-8 py-3 rounded-full font-bold uppercase tracking-wide bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black transition-all duration-300 hover:scale-105"
+          >
+            <Phone className="w-5 h-5 mr-2" />
+            Fale Conosco
+          </Button>
+
+          <div className="mt-12 pt-8 border-t border-white/5">
+            <p className="text-xs text-white/30">
+              {new Date().getFullYear()} {SITE_CONFIG.name}. Todos os direitos reservados.
+            </p>
+          </div>
         </div>
-        <Button
-          onClick={() => window.open(`https://wa.me/${SITE_CONFIG.whatsapp}`, '_blank')}
-          className="px-6 py-2 rounded-full font-bold uppercase"
-          style={{
-            backgroundColor: SITE_CONFIG.colors.accent,
-            color: SITE_CONFIG.colors.darkBg,
-          }}
-        >
-          <Phone size={18} className="mr-2" />
-          Fale Conosco
-        </Button>
       </footer>
 
-      {/* CARRINHO FLUTUANTE */}
+      {/* CARRINHO FLUTUANTE - Premium Design */}
       <button
         onClick={() => setIsCartOpen(true)}
-        className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white font-bold shadow-lg transition-all hover:scale-110 active:scale-95 z-40"
-        style={{ backgroundColor: SITE_CONFIG.colors.primary }}
+        className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 w-16 h-16 rounded-full flex items-center justify-center text-white font-bold shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 z-40 bg-gradient-to-r from-red-600 to-red-700 glow-primary"
       >
-        <ShoppingCart size={24} />
+        <ShoppingCart className="w-6 h-6" />
         {cart.length > 0 && (
-          <span
-            className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
-            style={{ backgroundColor: SITE_CONFIG.colors.accent, color: SITE_CONFIG.colors.darkBg }}
-          >
+          <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-amber-500 text-black animate-pulse">
             {cart.length}
           </span>
         )}
       </button>
 
-      {/* DRAWER DO CARRINHO */}
+      {/* DRAWER DO CARRINHO - Premium Dark */}
       <Drawer open={isCartOpen} onOpenChange={setIsCartOpen}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>Seu Carrinho</DrawerTitle>
+        <DrawerContent className="bg-[#141414] border-t border-white/10">
+          <DrawerHeader className="border-b border-white/5">
+            <DrawerTitle className="text-white flex items-center gap-2">
+              <ShoppingCart className="w-5 h-5 text-red-500" />
+              Seu Carrinho
+            </DrawerTitle>
           </DrawerHeader>
 
           <div className="p-4 sm:p-6 max-h-[50vh] sm:max-h-96 overflow-y-auto">
             {cart.length === 0 ? (
-              <p className="text-center text-gray-500">Carrinho vazio</p>
+              <div className="text-center py-12">
+                <ShoppingCart className="w-16 h-16 mx-auto mb-4 text-white/20" />
+                <p className="text-white/50">Seu carrinho esta vazio</p>
+              </div>
             ) : (
               <div className="space-y-4">
                 {cart.map((item) => (
-                  <div key={item.productId} className="flex justify-between items-center p-4 border rounded-lg">
+                  <div key={item.productId} className="flex justify-between items-center p-4 rounded-xl bg-white/5 border border-white/5">
                     <div>
-                      <h4 className="font-bold">{item.name}</h4>
-                      <p className="text-sm text-gray-500">R$ {(item.price / 100).toFixed(2).replace('.', ',')}</p>
+                      <h4 className="font-bold text-white">{item.name}</h4>
+                      <p className="text-sm text-white/50">R$ {(item.price / 100).toFixed(2).replace('.', ',')}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                        className="px-2 py-1 bg-gray-200 rounded"
+                        className="w-8 h-8 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors flex items-center justify-center"
                       >
                         -
                       </button>
-                      <span className="w-8 text-center">{item.quantity}</span>
+                      <span className="w-8 text-center text-white font-medium">{item.quantity}</span>
                       <button
                         onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                        className="px-2 py-1 bg-gray-200 rounded"
+                        className="w-8 h-8 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors flex items-center justify-center"
                       >
                         +
                       </button>
                       <button
                         onClick={() => removeFromCart(item.productId)}
-                        className="px-2 py-1 bg-red-500 text-white rounded ml-2"
+                        className="w-8 h-8 rounded-lg bg-red-600/20 text-red-500 hover:bg-red-600/30 transition-colors flex items-center justify-center ml-2"
                       >
-                        ✕
+                        X
                       </button>
                     </div>
                   </div>
@@ -466,44 +421,43 @@ export default function Home() {
             )}
           </div>
 
-          {/* Cupom */}
+          {/* Cupom e Resumo */}
           {cart.length > 0 && (
-            <div className="p-4 sm:p-6 border-t space-y-4">
+            <div className="p-4 sm:p-6 border-t border-white/5 space-y-4 bg-[#0F0F0F]">
               <div className="flex gap-2">
                 <Input
-                  placeholder="Código do cupom"
+                  placeholder="Codigo do cupom"
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                 />
-                <Button onClick={applyCoupon}>Aplicar</Button>
+                <Button onClick={applyCoupon} variant="outline" className="border-white/10 text-white hover:bg-white/10">
+                  Aplicar
+                </Button>
               </div>
 
               {/* Resumo */}
-              <div className="space-y-2">
+              <div className="space-y-2 text-white/70">
                 <div className="flex justify-between">
                   <span>Subtotal:</span>
                   <span>R$ {(subtotal / 100).toFixed(2).replace('.', ',')}</span>
                 </div>
                 {discount > 0 && (
-                  <div className="flex justify-between text-green-600">
+                  <div className="flex justify-between text-green-400">
                     <span>Desconto:</span>
                     <span>-R$ {(discountAmount / 100).toFixed(2).replace('.', ',')}</span>
                   </div>
                 )}
-                <div className="flex justify-between font-bold text-lg border-t pt-2">
+                <div className="flex justify-between font-bold text-xl border-t border-white/10 pt-3 text-white">
                   <span>Total:</span>
-                  <span>R$ {(total / 100).toFixed(2).replace('.', ',')}</span>
+                  <span className="text-gradient-primary">R$ {(total / 100).toFixed(2).replace('.', ',')}</span>
                 </div>
               </div>
 
-              {/* Botão de checkout */}
+              {/* Botao de checkout */}
               <Button
                 onClick={goToCheckout}
-                className="w-full py-3 text-lg font-bold rounded-full uppercase"
-                style={{
-                  backgroundColor: SITE_CONFIG.colors.primary,
-                  color: SITE_CONFIG.colors.textLight,
-                }}
+                className="w-full py-6 text-lg font-bold rounded-xl uppercase bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:scale-[1.02]"
               >
                 Finalizar Pedido
               </Button>

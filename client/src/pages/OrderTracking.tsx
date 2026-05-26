@@ -3,8 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { ArrowLeft, Search, Clock, CheckCircle, Truck, MapPin, AlertCircle } from "lucide-react";
+import { ArrowLeft, Search, Clock, CheckCircle, Truck, MapPin, AlertCircle, Package } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
@@ -27,36 +26,42 @@ interface OrderData {
   }>;
 }
 
-const STATUS_TIMELINE: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
+const STATUS_TIMELINE: Record<string, { label: string; icon: React.ReactNode; color: string; bg: string }> = {
   pending: {
     label: "Pendente",
     icon: <Clock className="w-5 h-5" />,
-    color: "text-yellow-400",
+    color: "text-amber-400",
+    bg: "bg-amber-500/10",
   },
   paid: {
     label: "Pagamento Confirmado",
     icon: <CheckCircle className="w-5 h-5" />,
     color: "text-green-400",
+    bg: "bg-green-500/10",
   },
   processing: {
-    label: "Em Preparação",
-    icon: <Clock className="w-5 h-5" />,
+    label: "Em Preparacao",
+    icon: <Package className="w-5 h-5" />,
     color: "text-blue-400",
+    bg: "bg-blue-500/10",
   },
   shipped: {
     label: "Saiu para Entrega",
     icon: <Truck className="w-5 h-5" />,
     color: "text-purple-400",
+    bg: "bg-purple-500/10",
   },
   delivered: {
     label: "Entregue",
     icon: <CheckCircle className="w-5 h-5" />,
     color: "text-green-500",
+    bg: "bg-green-500/10",
   },
   cancelled: {
     label: "Cancelado",
     icon: <AlertCircle className="w-5 h-5" />,
     color: "text-red-400",
+    bg: "bg-red-500/10",
   },
 };
 
@@ -76,7 +81,7 @@ export default function OrderTracking() {
     e.preventDefault();
 
     if (!orderNSU.trim()) {
-      toast.error("Digite o número do pedido");
+      toast.error("Digite o numero do pedido");
       return;
     }
 
@@ -90,8 +95,8 @@ export default function OrderTracking() {
         setOrder(result.data as unknown as OrderData);
         toast.success("Pedido encontrado!");
       } else {
-        setError("Pedido não encontrado. Verifique o número e tente novamente.");
-        toast.error("Pedido não encontrado");
+        setError("Pedido nao encontrado. Verifique o numero e tente novamente.");
+        toast.error("Pedido nao encontrado");
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Erro ao buscar pedido";
@@ -103,54 +108,59 @@ export default function OrderTracking() {
   };
 
   const getStatusInfo = (status: string) => {
-    return STATUS_TIMELINE[status] || { label: "Desconhecido", icon: <Clock className="w-5 h-5" />, color: "text-gray-400" };
+    return STATUS_TIMELINE[status] || { label: "Desconhecido", icon: <Clock className="w-5 h-5" />, color: "text-white/40", bg: "bg-white/5" };
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 text-white">
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
+      {/* Background Effects */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-red-600/5 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-amber-500/5 rounded-full blur-[100px]" />
+      </div>
+
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-700">
-        <div className="container flex items-center justify-between h-16">
+      <header className="sticky top-0 z-40 bg-[#0A0A0A]/95 backdrop-blur-xl border-b border-white/5">
+        <div className="container flex items-center justify-between h-16 max-w-4xl mx-auto px-4">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => navigate("/")}
-            className="gap-2"
+            className="gap-2 text-white/60 hover:text-white hover:bg-white/5"
           >
             <ArrowLeft className="w-4 h-4" />
             Voltar
           </Button>
-          <h1 className="text-2xl font-bold text-red-500">Rastrear Pedido</h1>
+          <h1 className="text-xl font-bold">
+            <span className="text-white">Rastrear</span>
+            <span className="text-red-500"> Pedido</span>
+          </h1>
           <div className="w-20" />
         </div>
       </header>
 
-      <div className="container max-w-2xl mx-auto py-8 px-4">
+      <div className="relative container max-w-2xl mx-auto py-8 px-4">
         {/* Search Form */}
-        <Card className="bg-slate-700/50 border-slate-600 p-6 mb-8">
+        <Card className="glass-card border-white/5 p-6 mb-8 rounded-2xl">
           <form onSubmit={handleSearch} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="orderNSU">Número do Pedido</Label>
+              <Label htmlFor="orderNSU" className="text-white/60">Numero do Pedido</Label>
               <div className="flex gap-2">
                 <Input
                   id="orderNSU"
                   value={orderNSU}
                   onChange={(e) => setOrderNSU(e.target.value)}
-                  className="bg-slate-600 border-slate-500"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-12 rounded-xl focus:border-red-500/50"
                   placeholder="Ex: ORD-1234567890"
                   disabled={isSearching}
                 />
                 <Button
                   type="submit"
                   disabled={isSearching}
-                  className="bg-red-600 hover:bg-red-700 gap-2"
+                  className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 gap-2 px-6 rounded-xl h-12"
                 >
-                  {isSearching ? (
-                    <Spinner className="w-4 h-4" />
-                  ) : (
-                    <Search className="w-4 h-4" />
-                  )}
-                  {isSearching ? "Buscando..." : "Buscar"}
+                  <Search className="w-4 h-4" />
+                  <span className="hidden sm:inline">{isSearching ? "Buscando..." : "Buscar"}</span>
                 </Button>
               </div>
             </div>
@@ -159,10 +169,12 @@ export default function OrderTracking() {
 
         {/* Error Message */}
         {error && (
-          <Card className="bg-red-600/20 border border-red-600/50 p-4 mb-8">
+          <Card className="glass-card border-red-500/20 p-4 mb-8 rounded-2xl">
             <div className="flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-              <p className="text-red-200">{error}</p>
+              <div className="p-2 rounded-lg bg-red-500/10">
+                <AlertCircle className="w-5 h-5 text-red-400" />
+              </div>
+              <p className="text-red-400">{error}</p>
             </div>
           </Card>
         )}
@@ -171,29 +183,31 @@ export default function OrderTracking() {
         {order && (
           <>
             {/* Order Header */}
-            <Card className="bg-slate-700/50 border-slate-600 p-6 mb-6">
+            <Card className="glass-card border-white/5 p-6 mb-6 rounded-2xl">
               <div className="space-y-4">
                 <div>
-                  <p className="text-slate-400 text-sm">Número do Pedido</p>
-                  <p className="text-2xl font-mono font-bold text-red-500">
+                  <p className="text-white/40 text-sm">Numero do Pedido</p>
+                  <p className="text-2xl font-mono font-bold text-gradient-primary">
                     {order.orderNSU}
                   </p>
                 </div>
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-slate-400 text-sm">Status</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className={getStatusInfo(order.status).color}>
-                        {getStatusInfo(order.status).icon}
-                      </span>
+                  <div className="p-4 rounded-xl bg-white/5">
+                    <p className="text-white/40 text-sm mb-2">Status</p>
+                    <div className="flex items-center gap-2">
+                      <div className={`p-2 rounded-lg ${getStatusInfo(order.status).bg}`}>
+                        <span className={getStatusInfo(order.status).color}>
+                          {getStatusInfo(order.status).icon}
+                        </span>
+                      </div>
                       <p className={`font-semibold ${getStatusInfo(order.status).color}`}>
                         {getStatusInfo(order.status).label}
                       </p>
                     </div>
                   </div>
-                  <div>
-                    <p className="text-slate-400 text-sm">Total</p>
-                    <p className="text-2xl font-bold text-red-500">
+                  <div className="p-4 rounded-xl bg-white/5">
+                    <p className="text-white/40 text-sm mb-2">Total</p>
+                    <p className="text-2xl font-bold text-gradient-primary">
                       R$ {(order.total / 100).toFixed(2)}
                     </p>
                   </div>
@@ -202,45 +216,45 @@ export default function OrderTracking() {
             </Card>
 
             {/* Customer Info */}
-            <Card className="bg-slate-700/50 border-slate-600 p-6 mb-6">
-              <h3 className="font-semibold mb-4">Dados do Pedido</h3>
+            <Card className="glass-card border-white/5 p-6 mb-6 rounded-2xl">
+              <h3 className="font-semibold mb-4 text-white">Dados do Pedido</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Nome:</span>
-                  <span>{order.customerName}</span>
+                  <span className="text-white/40">Nome:</span>
+                  <span className="text-white">{order.customerName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Email:</span>
-                  <span>{order.customerEmail}</span>
+                  <span className="text-white/40">Email:</span>
+                  <span className="text-white">{order.customerEmail}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Telefone:</span>
-                  <span>{order.customerPhone}</span>
+                  <span className="text-white/40">Telefone:</span>
+                  <span className="text-white">{order.customerPhone}</span>
                 </div>
-                <div className="flex gap-2 mt-4 pt-4 border-t border-slate-600">
+                <div className="flex gap-2 mt-4 pt-4 border-t border-white/5">
                   <MapPin className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-                  <span className="text-slate-300">{order.customerAddress}</span>
+                  <span className="text-white/70">{order.customerAddress}</span>
                 </div>
               </div>
             </Card>
 
             {/* Order Items */}
             {order.items && order.items.length > 0 && (
-              <Card className="bg-slate-700/50 border-slate-600 p-6 mb-6">
-                <h3 className="font-semibold mb-4">Itens do Pedido</h3>
+              <Card className="glass-card border-white/5 p-6 mb-6 rounded-2xl">
+                <h3 className="font-semibold mb-4 text-white">Itens do Pedido</h3>
                 <div className="space-y-3">
                   {order.items.map((item, index) => (
                     <div
                       key={item.id || index}
-                      className="flex justify-between items-center pb-3 border-b border-slate-600 last:border-b-0"
+                      className="flex justify-between items-center pb-3 border-b border-white/5 last:border-b-0"
                     >
                       <div>
-                        <p className="font-medium">Produto #{item.productId}</p>
-                        <p className="text-slate-400 text-sm">
+                        <p className="font-medium text-white">Produto #{item.productId}</p>
+                        <p className="text-white/40 text-sm">
                           Quantidade: {item.quantity}
                         </p>
                       </div>
-                      <p className="text-red-500 font-semibold">
+                      <p className="text-red-400 font-semibold">
                         R$ {((item.subtotal) / 100).toFixed(2)}
                       </p>
                     </div>
@@ -250,8 +264,8 @@ export default function OrderTracking() {
             )}
 
             {/* Status Timeline */}
-            <Card className="bg-slate-700/50 border-slate-600 p-6">
-              <h3 className="font-semibold mb-6">Acompanhamento</h3>
+            <Card className="glass-card border-white/5 p-6 rounded-2xl">
+              <h3 className="font-semibold mb-6 text-white">Acompanhamento</h3>
               <div className="space-y-4">
                 {["pending", "paid", "processing", "shipped", "delivered"].map((status, index) => {
                   const statusInfo = getStatusInfo(status);
@@ -262,24 +276,24 @@ export default function OrderTracking() {
                       {/* Timeline Line */}
                       <div className="flex flex-col items-center">
                         <div
-                          className={`${
-                            isActive ? statusInfo.color : "text-slate-500"
-                          } p-2 rounded-full ${isActive ? "bg-slate-700/50" : "bg-slate-800/50"}`}
+                          className={`${isActive ? statusInfo.bg : "bg-white/5"} p-2.5 rounded-xl`}
                         >
-                          {statusInfo.icon}
+                          <span className={isActive ? statusInfo.color : "text-white/20"}>
+                            {statusInfo.icon}
+                          </span>
                         </div>
                         {index < 4 && (
-                          <div className={`w-1 h-12 ${isActive ? "bg-slate-600" : "bg-slate-800"} mt-2`} />
+                          <div className={`w-0.5 h-12 ${isActive ? "bg-white/20" : "bg-white/5"} mt-2`} />
                         )}
                       </div>
 
                       {/* Status Content */}
                       <div className="pb-4">
-                        <h4 className={`font-semibold ${isActive ? "text-white" : "text-slate-400"}`}>
+                        <h4 className={`font-semibold ${isActive ? "text-white" : "text-white/30"}`}>
                           {statusInfo.label}
                         </h4>
-                        <p className={`text-sm ${isActive ? "text-slate-400" : "text-slate-500"}`}>
-                          {isActive ? "Concluído" : "Aguardando"}
+                        <p className={`text-sm ${isActive ? "text-white/50" : "text-white/20"}`}>
+                          {isActive ? "Concluido" : "Aguardando"}
                         </p>
                       </div>
                     </div>
@@ -292,14 +306,16 @@ export default function OrderTracking() {
 
         {/* Empty State */}
         {!order && !error && (
-          <Card className="bg-slate-700/50 border-slate-600 p-6">
+          <Card className="glass-card border-white/5 p-6 rounded-2xl">
             <div className="flex items-start gap-4">
-              <MapPin className="w-6 h-6 text-red-500 flex-shrink-0 mt-1" />
+              <div className="p-3 rounded-xl bg-red-500/10">
+                <MapPin className="w-6 h-6 text-red-500" />
+              </div>
               <div>
-                <h3 className="font-semibold mb-2">Como Rastrear seu Pedido</h3>
-                <p className="text-slate-300 text-sm">
-                  Digite o número do pedido que você recebeu no email de confirmação.
-                  Você poderá acompanhar o status em tempo real, desde a preparação até a entrega.
+                <h3 className="font-semibold mb-2 text-white">Como Rastrear seu Pedido</h3>
+                <p className="text-white/50 text-sm">
+                  Digite o numero do pedido que voce recebeu no email de confirmacao.
+                  Voce podera acompanhar o status em tempo real, desde a preparacao ate a entrega.
                 </p>
               </div>
             </div>
